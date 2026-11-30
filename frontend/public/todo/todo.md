@@ -18,6 +18,7 @@
 
 - Laporan
   - [ ] Hapus metrik status tugas
+  - [ ] Hapus map
   - [x] Card laporan dapat diklik untuk melihat detail pengerjaan tugas
 
 - Akun
@@ -27,13 +28,14 @@
 - Penilaian
   - [ ] Aksi data penilaian diganti jadi hold di halaman mobile
 
-- Service Workers
-  - [ ] Offline cache untuk:
-    - [ ] Data tugas hari ini
-    - [ ] Log laporan dari tugas hari ini
-  - [ ] Push Notification untuk:
-    - [ ] Tugas Baru(Petugas)
-    - [ ] Pengajuan Cuti(Operator)
-    - [ ] Penilaian Baru(Petugas)
-    - [ ] Pengajuan Banding Baru(Operator)
-    - [ ] Pengajuan Banding Disetujui/Ditolak(Petugas)
+## Service Workers
+
+- [ ] Offline cache untuk:
+  - [ ] Data tugas hari ini
+  - [ ] Log laporan dari tugas hari ini
+- [ ] Push Notification untuk:
+  - [ ] Tugas Baru(Petugas)
+  - [ ] Pengajuan Cuti(Operator)
+  - [ ] Penilaian Baru(Petugas)
+  - [ ] Pengajuan Banding Baru(Operator)
+  - [ ] Pengajuan Banding Disetujui/Ditolak(Petugas)

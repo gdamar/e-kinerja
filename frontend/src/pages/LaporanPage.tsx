@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, Filter, FileText } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -46,7 +46,7 @@ export default function LaporanPage() {
     exportToCSV(exportData, filename);
   };
 
-  const stats = laporanData?.stats;
+
 
   return (
     <div className="space-y-6">
@@ -125,21 +125,7 @@ export default function LaporanPage() {
         </CardContent>
       </Card>
 
-      {/* Stats */}
-      {isLoading ? (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-24 rounded-lg" />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <StatCard label="Total Tugas" value={stats?.total || 0} color="text-primary" />
-          <StatCard label="Selesai" value={stats?.selesai || 0} color="text-status-success" />
-          <StatCard label="Proses" value={stats?.proses || 0} color="text-status-warning" />
-          <StatCard label="Menunggu" value={stats?.menunggu || 0} color="text-muted-foreground" />
-        </div>
-      )}
+
 
       {/* Map */}
       <Card>
@@ -203,17 +189,7 @@ export default function LaporanPage() {
                             {formatDate(tugas.tanggal_tugas)} • {tugas.petugas?.nama_phl || '-'}
                           </p>
                         </div>
-                        <Badge
-                          variant={
-                            tugas.status_tugas === STATUS_TUGAS.SELESAI
-                              ? 'success'
-                              : tugas.status_tugas === STATUS_TUGAS.MENUNGGU
-                              ? 'warning'
-                              : 'default'
-                          }
-                        >
-                          {tugas.status_tugas}
-                        </Badge>
+
                       </div>
                     </CardContent>
                   </Card>
