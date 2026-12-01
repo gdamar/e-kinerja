@@ -50,8 +50,8 @@ Mengacu pada **FORMAT 1** di formulir resmi.
 > - Kolom **SUMBER INFORMASI** dan **KONDISI LAPANGAN** diisi oleh Kepala Seksi saat pembuatan tugas (bukan saat pembuatan laporan). Kolom ini otomatis ditarik dari `tugas_header` ke baris laporan.
 >   - `sumber_informasi`: input teks biasa. Contoh isian: *Rencana Kerja, Disposisi Pimpinan, Aduan Warga (JAKI/CRM), Inspeksi Lapangan*, dll.
 >   - `kondisi_lapangan_url`: foto kondisi lapangan, diunggah sebagai gambar (maks. 1 file, < 2 MB) dan disimpan di **Supabase Storage**.
-> - Kolom **PROSES PEKERJAAN** menampilkan **foto** progres pengerjaan yang diambil dari `tugas_log.url_foto` (mengacu pada format `LAPORAN&FOTO`).
-> - Kolom **KETERANGAN** terisi otomatis dari `tugas_log.deskripsi` log yang dipilih dan tetap dapat disesuaikan oleh Operator (opsional).
+> - Kolom **PROSES PEKERJAAN** menampilkan **1 gambar kolase** progres pengerjaan per baris tugas, yang diambil dari `tugas_log.url_foto` tahapan **`Finished`** (tahapan `Before` & `Ongoing` dieliminasi dari pilihan laporan). Saat petugas mengunggah lebih dari 1 foto pada log tugas, sistem otomatis menggabungkannya menjadi 1 gambar kolase sebelum disimpan ke Supabase Storage.
+> - Kolom **KETERANGAN** terisi otomatis dari `tugas_log.deskripsi` log `Finished` yang dipilih dan tetap dapat disesuaikan oleh Operator (opsional).
 
 **Footer:**
 -4/0AUn6Hd_WbwbXOutSbzEb7jtZZhUE7cKIRQzP6cOLTzgBBQFhVvr4AhSbAOU0AcS5LHlZkg Tanda tangan Koordinator Lapangan *(nama Kepala Seksi yang menyetujui)*
@@ -170,9 +170,9 @@ Mengacu pada **FORMAT 2** di formulir resmi.
 | `id` | uuid | Primary key |
 | `id_laporan` | uuid FK → `laporan_header` | Referensi ke laporan |
 | `id_tugas` | uuid FK → `tugas_header` | Referensi ke tugas |
-| `id_tugas_log` | uuid FK → `tugas_log` / null | Referensi log pengerjaan sumber foto & deskripsi |
+| `id_tugas_log` | uuid FK → `tugas_log` / null | Referensi log pengerjaan (`Finished`) sumber foto kolase & deskripsi |
 | `nomor_urut` | integer | Nomor baris di tabel laporan |
-| `foto_proses_url` | jsonb / text[] / null | Foto progres pengerjaan dari `tugas_log.url_foto` |
+| `foto_proses_url` | text / null | 1 URL gambar kolase progres pengerjaan dari `tugas_log.url_foto` (`Finished`) |
 | `keterangan` | text / null | Autofill dari `tugas_log.deskripsi` (dapat diedit Operator, opsional) |
 | `created_at` | timestamptz | Waktu pembuatan |
 
