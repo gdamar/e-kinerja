@@ -184,7 +184,15 @@ flowchart LR
   - Mendukung `existingUrl` (untuk halaman `TugasEditPage`) + tombol hapus/ganti gambar.
   - Preview gambar responsif (`aspect-video` / thumbnail) dan ramah sentuhan untuk mobile.
 
+#### [NEW] `src/lib/image-collage.ts`
+- Helper **Auto-Collage** menggunakan HTML5 `<canvas>` (`createImageBitmap` + `canvas.toBlob`, format JPEG):
+  - 1 foto → pass-through.
+  - 2 foto → split 2 kolom kiri–kanan dengan center-crop (`cover`).
+  - 3 foto → 1 foto besar di kiri + 2 foto ditumpuk di kanan.
+  - Hasil `Blob` dikompres menggunakan `browser-image-compression` sebelum di-upload.
+
 #### [MODIFY] [useTugasMutation.ts](file:///C:/Users/openl/gdamar/e-kinerja/frontend/src/hooks/useTugasMutation.ts)
+- Pada `useSubmitTugasLog`: gabungkan `data.url_foto` (jika >1 foto) menjadi **1 file kolase** via `createImageCollage`, lalu upload 1 file tersebut ke `STORAGE_BUCKETS.FOTO_TUGAS` (sehingga 1 log = 1 gambar kolase).
 - Pada `useCreateTugas`:
   1. Insert `tugas_header` (termasuk `sumber_informasi`).
   2. Jika `data.kondisi_lapangan_file` ada, upload ke `STORAGE_BUCKETS.KONDISI_LAPANGAN` dengan path `${result.id}/${Date.now()}-${cleanName}`, ambil `publicUrl`, lalu update `kondisi_lapangan_url` pada `tugas_header`.
@@ -243,6 +251,7 @@ Refactor total hook menjadi operasi CRUD & query laporan resmi:
    }
    ```
    - Jika fetch gagal, kembalikan `null` — **jangan pernah** mengembalikan string URL mentah ke sel tabel PDF.
+   - Karena `foto_proses_url` sudah berupa **1 gambar kolase** (dari log `Finished`), pre-load cukup memproses 1 URL untuk `kondisi_lapangan_url` dan 1 URL untuk `foto_proses_url` per baris.
    - Normalisasi `foto_proses_url` (`string | string[] | null` → `string[]`) sebelum di-preload.
    - Pre-load juga `tugas_header.kondisi_lapangan_url` sebelum merender dokumen PDF.
 2. **Template PDF (`@react-pdf/renderer`):**
