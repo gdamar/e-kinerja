@@ -1,6 +1,6 @@
 # Spesifikasi Fitur Laporan
 
-> Berdasarkan FORMAT 1 & FORMAT 2 dari *form_laporan_pengerjaan.pdf* (Laporan Harian & 3 Bulanan Pelaksanaan Penanganan Prasarana dan Sarana Umum Tingkat Kelurahan — Pemprov DKI Jakarta).
+> Berdasarkan FORMAT 1 & FORMAT 2 dari _form_laporan_pengerjaan.pdf_ (Laporan Harian & 3 Bulanan Pelaksanaan Penanganan Prasarana dan Sarana Umum Tingkat Kelurahan — Pemprov DKI Jakarta).
 
 ---
 
@@ -14,12 +14,12 @@ Fitur ini memungkinkan **Operator** membuat laporan harian maupun 3-bulanan (tri
 
 ## 2. Role & Hak Akses
 
-| Aksi | Operator | Kepala Seksi | Petugas |
-| --- | :---: | :---: | :---: |
-| Membuat laporan baru | ✅ | ❌ | ❌ |
-| Melihat daftar laporan | ✅ | ✅ | ❌ |
-| Preview & ekspor PDF | ✅ | ✅ | ❌ |
-| Menyetujui laporan | ❌ | ✅ | ❌ |
+| Aksi                   | Operator | Kepala Seksi | Petugas |
+| ---------------------- | :------: | :----------: | :-----: |
+| Membuat laporan baru   |    ✅    |      ❌      |   ❌    |
+| Melihat daftar laporan |    ✅    |      ✅      |   ❌    |
+| Preview & ekspor PDF   |    ✅    |      ✅      |   ❌    |
+| Menyetujui laporan     |    ❌    |      ✅      |   ❌    |
 
 ---
 
@@ -31,33 +31,33 @@ Mengacu pada **FORMAT 1** di formulir resmi.
 
 **Header Laporan:**
 
-- Kelurahan *(autofill dari konstanta frontend)*
-- Hari *(autofill dari tanggal yang dipilih)*
-- Tanggal *(dipilih Operator via date picker)*
+- Kelurahan _(autofill dari konstanta frontend)_
+- Hari _(autofill dari tanggal yang dipilih)_
+- Tanggal _(dipilih Operator via date picker)_
 
 **Kolom Tabel:**
 
-| Kolom | Sumber Data | Input |
-| --- | --- | :---: |
-| NO | Auto-increment | Otomatis |
-| SUMBER INFORMASI | `tugas_header.sumber_informasi` | Otomatis (diisi saat buat tugas) |
-| KONDISI LAPANGAN | `tugas_header.kondisi_lapangan_url` (foto) | Otomatis (diisi saat buat tugas) |
-| PENANGANAN (Pekerjaan PPSU Tingkat Kelurahan) | `tugas_header.judul_tugas` | Otomatis |
-| LOKASI | `tugas_header.alamat` | Otomatis |
-| PROSES PEKERJAAN | `tugas_log.url_foto` (foto progres pengerjaan) | Otomatis / Pilih dari log |
-| KETERANGAN | `tugas_log.deskripsi` | Otomatis (dapat diedit) |
+| Kolom                                         | Sumber Data                                    |              Input               |
+| --------------------------------------------- | ---------------------------------------------- | :------------------------------: |
+| NO                                            | Auto-increment                                 |             Otomatis             |
+| SUMBER INFORMASI                              | `tugas_header.sumber_informasi`                | Otomatis (diisi saat buat tugas) |
+| KONDISI LAPANGAN                              | `tugas_header.kondisi_lapangan_url` (foto)     | Otomatis (diisi saat buat tugas) |
+| PENANGANAN (Pekerjaan PPSU Tingkat Kelurahan) | `tugas_header.judul_tugas`                     |             Otomatis             |
+| LOKASI                                        | `tugas_header.alamat`                          |             Otomatis             |
+| PROSES PEKERJAAN                              | `tugas_log.url_foto` (foto progres pengerjaan) |    Otomatis / Pilih dari log     |
+| KETERANGAN                                    | `tugas_log.deskripsi`                          |     Otomatis (dapat diedit)      |
 
 > - Kolom **SUMBER INFORMASI** dan **KONDISI LAPANGAN** diisi oleh Kepala Seksi saat pembuatan tugas (bukan saat pembuatan laporan). Kolom ini otomatis ditarik dari `tugas_header` ke baris laporan.
->   - `sumber_informasi`: input teks biasa. Contoh isian: *Rencana Kerja, Disposisi Pimpinan, Aduan Warga (JAKI/CRM), Inspeksi Lapangan*, dll.
+>   - `sumber_informasi`: input teks biasa. Contoh isian: _Rencana Kerja, Disposisi Pimpinan, Aduan Warga (JAKI/CRM), Inspeksi Lapangan_, dll.
 >   - `kondisi_lapangan_url`: foto kondisi lapangan, diunggah sebagai gambar (maks. 1 file, < 2 MB) dan disimpan di **Supabase Storage**.
 > - Kolom **PROSES PEKERJAAN** menampilkan **foto** progres pengerjaan yang diambil dari `tugas_log.url_foto` (mengacu pada format `LAPORAN&FOTO`).
 > - Kolom **KETERANGAN** terisi otomatis dari `tugas_log.deskripsi` log yang dipilih dan tetap dapat disesuaikan oleh Operator (opsional).
 
 **Footer:**
--4/0AUn6Hd_WbwbXOutSbzEb7jtZZhUE7cKIRQzP6cOLTzgBBQFhVvr4AhSbAOU0AcS5LHlZkg Tanda tangan Koordinator Lapangan *(nama Kepala Seksi yang menyetujui)*
+-4/0AUn6Hd_WbwbXOutSbzEb7jtZZhUE7cKIRQzP6cOLTzgBBQFhVvr4AhSbAOU0AcS5LHlZkg Tanda tangan Koordinator Lapangan _(nama Kepala Seksi yang menyetujui)_
 
-- Tanda tangan Ketua Kelompok *(nama Operator pembuat laporan)*
-- Mengetahui Lurah *(kosong / diisi manual setelah cetak)*
+- Tanda tangan Ketua Kelompok _(nama Operator pembuat laporan)_
+- Mengetahui Lurah _(kosong / diisi manual setelah cetak)_
 
 ---
 
@@ -67,20 +67,20 @@ Mengacu pada **FORMAT 2** di formulir resmi.
 
 **Header Laporan:**
 
-- Kelurahan *(autofill dari konstanta frontend)*
-- Bulan *(autofill dari rentang bulan yang dipilih)*
+- Kelurahan _(autofill dari konstanta frontend)_
+- Bulan _(autofill dari rentang bulan yang dipilih)_
 
 **Kolom Tabel:**
 
-| Kolom | Sumber Data | Input |
-| --- | --- | :---: |
-| NO | Auto-increment | Otomatis |
-| HARI | `tugas_header.tanggal_tugas` (hari) | Otomatis |
-| TANGGAL | `tugas_header.tanggal_tugas` (tanggal) | Otomatis |
-| PENANGANAN (Pekerjaan PPSU Tingkat Kelurahan) | `tugas_header.judul_tugas` | Otomatis |
-| LOKASI | `tugas_header.alamat` | Otomatis |
-| PROSES PEKERJAAN | `tugas_log.url_foto` (foto progres pengerjaan) | Otomatis / Pilih dari log |
-| KETERANGAN | `tugas_log.deskripsi` | Otomatis (dapat diedit) |
+| Kolom                                         | Sumber Data                                    |           Input           |
+| --------------------------------------------- | ---------------------------------------------- | :-----------------------: |
+| NO                                            | Auto-increment                                 |         Otomatis          |
+| HARI                                          | `tugas_header.tanggal_tugas` (hari)            |         Otomatis          |
+| TANGGAL                                       | `tugas_header.tanggal_tugas` (tanggal)         |         Otomatis          |
+| PENANGANAN (Pekerjaan PPSU Tingkat Kelurahan) | `tugas_header.judul_tugas`                     |         Otomatis          |
+| LOKASI                                        | `tugas_header.alamat`                          |         Otomatis          |
+| PROSES PEKERJAAN                              | `tugas_log.url_foto` (foto progres pengerjaan) | Otomatis / Pilih dari log |
+| KETERANGAN                                    | `tugas_log.deskripsi`                          |  Otomatis (dapat diedit)  |
 
 > Format trimester tidak memiliki kolom **SUMBER INFORMASI** dan **KONDISI LAPANGAN** (sesuai FORMAT 2 formulir resmi). Kedua kolom tersebut tetap tersedia di `tugas_header` namun tidak ditampilkan pada laporan trimester.
 
@@ -141,42 +141,42 @@ Mengacu pada **FORMAT 2** di formulir resmi.
 
 ### Perubahan pada Tabel: `tugas_header` (kolom baru)
 
-| Kolom | Tipe | Keterangan |
-| --- | --- | --- |
-| `sumber_informasi` | text / null | Sumber informasi tugas (input teks biasa). Contoh: *Rencana Kerja, Disposisi Pimpinan, Aduan Warga (JAKI/CRM), Inspeksi Lapangan*. Diisi saat pembuatan tugas oleh Kepala Seksi. |
+| Kolom                  | Tipe        | Keterangan                                                                                                                                                                                 |
+| ---------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sumber_informasi`     | text / null | Sumber informasi tugas (input teks biasa). Contoh: _Rencana Kerja, Disposisi Pimpinan, Aduan Warga (JAKI/CRM), Inspeksi Lapangan_. Diisi saat pembuatan tugas oleh Kepala Seksi.           |
 | `kondisi_lapangan_url` | text / null | URL foto kondisi lapangan, diunggah sebagai gambar (maks. 1 file, < 2 MB) dan disimpan di **Supabase Storage** (bucket: `kondisi-lapangan`). Diisi saat pembuatan tugas oleh Kepala Seksi. |
 
 > Kedua kolom baru ini ditambahkan ke form pembuatan tugas (`/tugas/baru`, `/tugas/:id/edit`). `sumber_informasi` berupa input teks biasa, `kondisi_lapangan_url` berupa image picker (maks. 1 gambar, < 2 MB).
 
 ### Tabel: `laporan_header`
 
-| Kolom | Tipe | Keterangan |
-| --- | --- | --- |
-| `id` | uuid | Primary key |
-| `jenis_laporan` | enum(`harian`, `trimester`) | Jenis laporan |
-| `kelurahan` | varchar | Autofill dari konstanta frontend |
-| `tanggal_laporan` | date | Tanggal (harian) atau awal periode (trimester) |
-| `periode_akhir` | date / null | Akhir periode (hanya untuk trimester) |
-| `status` | enum(`menunggu`, `disetujui`) | Status approval |
-| `id_operator` | uuid FK → `master_petugas` | Operator pembuat laporan |
-| `id_kepala_seksi` | uuid FK → `master_petugas` / null | Kepala Seksi yang menyetujui |
-| `approved_at` | timestamptz / null | Waktu persetujuan |
-| `created_at` | timestamptz | Waktu pembuatan |
+| Kolom             | Tipe                              | Keterangan                                     |
+| ----------------- | --------------------------------- | ---------------------------------------------- |
+| `id`              | uuid                              | Primary key                                    |
+| `jenis_laporan`   | enum(`harian`, `trimester`)       | Jenis laporan                                  |
+| `kelurahan`       | varchar                           | Autofill dari konstanta frontend               |
+| `tanggal_laporan` | date                              | Tanggal (harian) atau awal periode (trimester) |
+| `periode_akhir`   | date / null                       | Akhir periode (hanya untuk trimester)          |
+| `status`          | enum(`menunggu`, `disetujui`)     | Status approval                                |
+| `id_operator`     | uuid FK → `master_petugas`        | Operator pembuat laporan                       |
+| `id_kepala_seksi` | uuid FK → `master_petugas` / null | Kepala Seksi yang menyetujui                   |
+| `approved_at`     | timestamptz / null                | Waktu persetujuan                              |
+| `created_at`      | timestamptz                       | Waktu pembuatan                                |
 
 ### Tabel: `laporan_item`
 
-| Kolom | Tipe | Keterangan |
-| --- | --- | --- |
-| `id` | uuid | Primary key |
-| `id_laporan` | uuid FK → `laporan_header` | Referensi ke laporan |
-| `id_tugas` | uuid FK → `tugas_header` | Referensi ke tugas |
-| `id_tugas_log` | uuid FK → `tugas_log` / null | Referensi log pengerjaan sumber foto & deskripsi |
-| `nomor_urut` | integer | Nomor baris di tabel laporan |
-| `foto_proses_url` | jsonb / text[] / null | Foto progres pengerjaan dari `tugas_log.url_foto` |
-| `keterangan` | text / null | Autofill dari `tugas_log.deskripsi` (dapat diedit Operator, opsional) |
-| `created_at` | timestamptz | Waktu pembuatan |
+| Kolom             | Tipe                         | Keterangan                                                            |
+| ----------------- | ---------------------------- | --------------------------------------------------------------------- |
+| `id`              | uuid                         | Primary key                                                           |
+| `id_laporan`      | uuid FK → `laporan_header`   | Referensi ke laporan                                                  |
+| `id_tugas`        | uuid FK → `tugas_header`     | Referensi ke tugas                                                    |
+| `id_tugas_log`    | uuid FK → `tugas_log` / null | Referensi log pengerjaan sumber foto & deskripsi                      |
+| `foto_proses_url` | jsonb / text[] / null        | Foto progres pengerjaan dari `tugas_log.url_foto`                     |
+| `keterangan`      | text / null                  | Autofill dari `tugas_log.deskripsi` (dapat diedit Operator, opsional) |
+| `created_at`      | timestamptz                  | Waktu pembuatan                                                       |
 
 > - Kolom `sumber_informasi` dan `kondisi_lapangan` **tidak disimpan** di `laporan_item` — melainkan di-join dari `tugas_header` saat generate PDF.
+> - Nomor urut di handle dari front end
 > - Kolom `penanganan` (`judul_tugas`) dan `lokasi` (`alamat`) **tidak disimpan** di `laporan_item` — melainkan di-join dari `tugas_header` saat generate PDF agar tetap sinkron jika data tugas diubah.
 > - Kolom **PROSES PEKERJAAN** pada PDF menampilkan gambar dari `foto_proses_url` (atau fallback join ke `tugas_log.url_foto` via `id_tugas_log`).
 
