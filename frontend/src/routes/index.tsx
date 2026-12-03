@@ -12,6 +12,9 @@ const TugasDetailPage = lazy(() => import('@/pages/TugasDetailPage'));
 const TugasEditPage = lazy(() => import('@/pages/TugasEditPage'));
 const TugasNewPage = lazy(() => import('@/pages/TugasNewPage'));
 const LaporanPage = lazy(() => import('@/pages/LaporanPage'));
+const LaporanNewPage = lazy(() => import('@/pages/LaporanNewPage'));
+const LaporanDetailPage = lazy(() => import('@/pages/LaporanDetailPage'));
+const LaporanConfigPage = lazy(() => import('@/pages/LaporanConfigPage'));
 const CutiListPage = lazy(() => import('@/pages/CutiListPage'));
 const CutiDetailPage = lazy(() => import('@/pages/CutiDetailPage'));
 const CutiAjuanPage = lazy(() => import('@/pages/CutiAjuanPage'));
@@ -101,9 +104,41 @@ export function createRouter() {
         {
           path: ROUTES.LAPORAN,
           element: (
-            <Suspense fallback={<LoadingFallback />}>
-              <LaporanPage />
-            </Suspense>
+            <RoleGate roles={[ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <LaporanPage />
+              </Suspense>
+            </RoleGate>
+          ),
+        },
+        {
+          path: `${ROUTES.LAPORAN}/baru`,
+          element: (
+            <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <LaporanNewPage />
+              </Suspense>
+            </RoleGate>
+          ),
+        },
+        {
+          path: `${ROUTES.LAPORAN}/konfigurasi`,
+          element: (
+            <RoleGate roles={[ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <LaporanConfigPage />
+              </Suspense>
+            </RoleGate>
+          ),
+        },
+        {
+          path: `${ROUTES.LAPORAN}/:id`,
+          element: (
+            <RoleGate roles={[ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <LaporanDetailPage />
+              </Suspense>
+            </RoleGate>
           ),
         },
         {

@@ -1,139 +1,394 @@
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase, STORAGE_BUCKETS } from '@/lib/supabase';
+import type {
+  JenisLaporan,
+  KodePekerjaan,
+  LaporanHeader,
+  LaporanTemplateConfig,
+  StatusLaporan,
+  TugasHeader,
+} from '@/types';
 
-interface LaporanFilters {
-  startDate?: string;
-  endDate?: string;
-  petugasId?: string;
+export interface TugasKandidatItem extends TugasHeader {
+  tugas_petugas?: Array<{
+    petugas?: {
+      id: string;
+      nama_phl: string;
+    } | null;
+  }>;
+  tugas_log?: Array<{
+    id: string;
+    id_petugas?: string;
+    tahapan: 'Before' | 'Ongoing' | 'Finished';
+    deskripsi: string;
+    url_foto: string[];
+    created_at: string;
+    petugas?: {
+      id: string;
+      nama_phl: string;
+    } | null;
+  }>;
 }
 
-interface LaporanTugas {
-  id: string;
-  judul_tugas: string;
-  alamat: string;
-  tanggal_tugas: string;
-  status_tugas: string;
-  latitude: number | null;
-  longitude: number | null;
-  petugas?: {
-    nama_phl: string;
-  };
-}
-
-interface LaporanStats {
-  total: number;
-  selesai: number;
-  proses: number;
-  menunggu: number;
-}
-
-export function useLaporan(filters: LaporanFilters = {}) {
+export function useLaporanList(filters?: {
+  jenis?: JenisLaporan | 'all';
+  status?: StatusLaporan | 'all';
+}) {
   return useQuery({
-    queryKey: ['laporan', filters],
-    queryFn: async (): Promise<{
-      tugas: LaporanTugas[];
-      stats: LaporanStats;
-    }> => {
+    queryKey: ['laporan', 'list', filters],
+    queryFn: async () => {
       let query = supabase
-        .from('tugas_header')
-        .select(`
-          id,
-          judul_tugas,
-          alamat,
-          tanggal_tugas,
-          status_tugas,
-          petugas:master_petugas(nama_phl)
-        `)
-        .order('tanggal_tugas', { ascending: false });
+        .from('laporan_header')
+        .select(
+          `
+          *,
+          operator:master_petugas!id_operator(id, nama_phl, ttd_url),
+          kepala_seksi:master_petugas!id_kepala_seksi(id, nama_phl, nik, ttd_url),
+          laporan_item(count)
+        `
+        )
+        .order('created_at', { ascending: false });
 
-      // Date filters
-      if (filters.startDate) {
-        query = query.gte('tanggal_tugas', filters.startDate);
+      if (filters?.jenis && filters.jenis !== 'all') {
+        query = query.eq('jenis_laporan', filters.jenis);
       }
-      if (filters.endDate) {
-        query = query.lte('tanggal_tugas', filters.endDate);
-      }
-      if (filters.petugasId) {
-        query = query.eq('id_petugas', filters.petugasId);
+      if (filters?.status && filters.status !== 'all') {
+        query = query.eq('status', filters.status);
       }
 
       const { data, error } = await query;
-
       if (error) throw error;
-
-      // Calculate stats
-      const stats: LaporanStats = {
-        total: data?.length || 0,
-        selesai: data?.filter(t => t.status_tugas === 'Selesai').length || 0,
-        proses: data?.filter(t => t.status_tugas === 'Proses').length || 0,
-        menunggu: data?.filter(t => t.status_tugas === 'Menunggu').length || 0,
-      };
-
-      return {
-        tugas: (data || []) as unknown as LaporanTugas[],
-        stats,
-      };
+      return (data ?? []) as LaporanHeader[];
     },
   });
 }
 
-// Get all coordinates for map markers
-export function useLaporanCoordinates(filters: LaporanFilters = {}) {
+export function useLaporanDetail(laporanId: string) {
   return useQuery({
-    queryKey: ['laporan', 'coordinates', filters],
-    queryFn: async (): Promise<Array<{
-      id: string;
-      judul: string;
-      latitude: number;
-      longitude: number;
-      status: string;
-    }>> => {
-      // First get tugas with logs to get coordinates
-      let query = supabase
-        .from('tugas_log')
-        .select(`
-          id_tugas,
-          latitude,
-          longitude,
-          tugas:tugas_header(
-            judul_tugas,
-            status_tugas
+    queryKey: ['laporan', 'detail', laporanId],
+    enabled: Boolean(laporanId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('laporan_header')
+        .select(
+          `
+          *,
+          operator:master_petugas!id_operator(id, nama_phl, ttd_url),
+          kepala_seksi:master_petugas!id_kepala_seksi(id, nama_phl, nik, ttd_url),
+          items:laporan_item(
+            *,
+            tugas:tugas_header(
+              *,
+              tugas_petugas(
+                petugas:master_petugas(id, nama_phl)
+              )
+            )
           )
-        `)
-        .not('latitude', 'is', null)
-        .not('longitude', 'is', null);
+        `
+        )
+        .eq('id', laporanId)
+        .single();
 
-      if (filters.startDate) {
-        const { data: tugas } = await supabase
-          .from('tugas_header')
-          .select('id')
-          .gte('tanggal_tugas', filters.startDate);
+      if (error) throw error;
+      const typed = data as LaporanHeader;
+      if (typed.items) {
+        typed.items.sort((a, b) => a.nomor_urut - b.nomor_urut);
+      }
+      return typed;
+    },
+  });
+}
 
-        if (tugas && tugas.length > 0) {
-          const ids = tugas.map(t => t.id);
-          query = query.in('id_tugas', ids);
-        }
+export function useTugasKandidatLaporan(params: {
+  jenis: JenisLaporan;
+  kode?: KodePekerjaan | '';
+  tanggal?: string;
+  periodeAwal?: string;
+  periodeAkhir?: string;
+}) {
+  const isReady =
+    Boolean(params.kode) &&
+    (params.jenis === 'harian'
+      ? Boolean(params.tanggal)
+      : Boolean(params.periodeAwal && params.periodeAkhir));
+
+  return useQuery({
+    queryKey: ['laporan', 'kandidat', params],
+    enabled: isReady,
+    queryFn: async () => {
+      let query = supabase
+        .from('tugas_header')
+        .select(
+          `
+          *,
+          tugas_petugas(
+            petugas:master_petugas(id, nama_phl)
+          ),
+          tugas_log(
+            id,
+            id_petugas,
+            tahapan,
+            deskripsi,
+            url_foto,
+            created_at,
+            petugas:master_petugas(id, nama_phl)
+          )
+        `
+        )
+        .eq('kode', params.kode!)
+        .order('tanggal_tugas', { ascending: true });
+
+      if (params.jenis === 'harian' && params.tanggal) {
+        query = query.eq('tanggal_tugas', params.tanggal);
+      } else if (
+        params.jenis === 'trimester' &&
+        params.periodeAwal &&
+        params.periodeAkhir
+      ) {
+        query = query
+          .gte('tanggal_tugas', params.periodeAwal)
+          .lte('tanggal_tugas', params.periodeAkhir);
       }
 
       const { data, error } = await query;
-
       if (error) throw error;
 
-      // Deduplicate by tugas (use first log location)
-      const unique = new Map<string, typeof data[0]>();
-      for (const log of data || []) {
-        if (!unique.has(log.id_tugas)) {
-          unique.set(log.id_tugas, log);
+      const list = (data ?? []) as TugasKandidatItem[];
+      for (const item of list) {
+        if (item.tugas_log) {
+          item.tugas_log.sort(
+            (a, b) =>
+              new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+          );
         }
       }
+      return list;
+    },
+  });
+}
 
-      return Array.from(unique.values()).map(log => ({
-        id: log.id_tugas,
-        judul: (log.tugas as unknown as { judul_tugas: string }).judul_tugas,
-        latitude: log.latitude,
-        longitude: log.longitude,
-        status: (log.tugas as unknown as { status_tugas: string }).status_tugas,
-      }));
+export interface CreateLaporanInput {
+  jenis_laporan: JenisLaporan;
+  kelurahan: string;
+  tanggal_laporan: string;
+  periode_akhir?: string | null;
+  id_operator: string;
+  items: Array<{
+    id_tugas: string;
+    id_tugas_log?: string | null;
+    nomor_urut: number;
+    foto_proses_url: string[];
+    keterangan: string;
+  }>;
+}
+
+export function useCreateLaporan() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: CreateLaporanInput) => {
+      const { data: header, error: headerError } = await supabase
+        .from('laporan_header')
+        .insert({
+          jenis_laporan: input.jenis_laporan,
+          kelurahan: input.kelurahan,
+          tanggal_laporan: input.tanggal_laporan,
+          periode_akhir: input.periode_akhir ?? null,
+          status: 'menunggu',
+          id_operator: input.id_operator,
+        })
+        .select()
+        .single();
+
+      if (headerError) throw headerError;
+
+      if (input.items.length > 0) {
+        const itemsPayload = input.items.map((item) => ({
+          id_laporan: header.id,
+          id_tugas: item.id_tugas,
+          id_tugas_log: item.id_tugas_log ?? null,
+          nomor_urut: item.nomor_urut,
+          foto_proses_url: item.foto_proses_url,
+          keterangan: item.keterangan,
+        }));
+
+        const { error: itemsError } = await supabase
+          .from('laporan_item')
+          .insert(itemsPayload);
+
+        if (itemsError) throw itemsError;
+      }
+
+      return header as LaporanHeader;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['laporan'] });
+    },
+  });
+}
+
+export function useApproveLaporan() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      laporanId,
+      kepalaSeksiId,
+    }: {
+      laporanId: string;
+      kepalaSeksiId: string;
+    }) => {
+      const { data, error } = await supabase
+        .from('laporan_header')
+        .update({
+          status: 'disetujui',
+          id_kepala_seksi: kepalaSeksiId,
+          approved_at: new Date().toISOString(),
+        })
+        .eq('id', laporanId)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data as LaporanHeader;
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['laporan'] });
+      queryClient.invalidateQueries({
+        queryKey: ['laporan', 'detail', variables.laporanId],
+      });
+    },
+  });
+}
+
+export function useLaporanTemplateConfig() {
+  return useQuery({
+    queryKey: ['laporan', 'template-config'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('laporan_template_config')
+        .select('*')
+        .order('updated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) throw error;
+      return (data as LaporanTemplateConfig | null) ?? null;
+    },
+  });
+}
+
+export function useUpsertLaporanTemplateConfig() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      kelurahan,
+      nama_lurah,
+      nip_lurah,
+      updated_by,
+    }: {
+      id?: string;
+      kelurahan: string;
+      nama_lurah: string;
+      nip_lurah: string;
+      updated_by: string;
+    }) => {
+      if (id) {
+        const { data, error } = await supabase
+          .from('laporan_template_config')
+          .update({
+            kelurahan,
+            nama_lurah,
+            nip_lurah,
+            updated_by,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', id)
+          .select()
+          .single();
+
+        if (error) throw error;
+        return data as LaporanTemplateConfig;
+      }
+
+      const { data, error } = await supabase
+        .from('laporan_template_config')
+        .insert({
+          kelurahan,
+          nama_lurah,
+          nip_lurah,
+          updated_by,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data as LaporanTemplateConfig;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['laporan', 'template-config'] });
+    },
+  });
+}
+
+export function useUpdateMySignature() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      petugasId,
+      file,
+    }: {
+      petugasId: string;
+      file: File;
+    }) => {
+      const cleanName = (file.name || 'ttd.png').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `${petugasId}/ttd-${Date.now()}-${cleanName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from(STORAGE_BUCKETS.TANDA_TANGAN)
+        .upload(filePath, file);
+
+      if (uploadError) {
+        throw new Error(`Upload tanda tangan gagal: ${uploadError.message}`);
+      }
+
+      const { data: urlData } = supabase.storage
+        .from(STORAGE_BUCKETS.TANDA_TANGAN)
+        .getPublicUrl(filePath);
+
+      const { data, error: updateError } = await supabase
+        .from('master_petugas')
+        .update({ ttd_url: urlData.publicUrl })
+        .eq('id', petugasId)
+        .select('id, ttd_url')
+        .maybeSingle();
+
+      if (updateError || !data) {
+        const updateFailure =
+          updateError?.message ??
+          'Data petugas tidak ditemukan atau tidak dapat diperbarui.';
+        const { error: cleanupError } = await supabase.storage
+          .from(STORAGE_BUCKETS.TANDA_TANGAN)
+          .remove([filePath]);
+
+        if (cleanupError) {
+          throw new Error(
+            `Pembaruan tanda tangan gagal: ${updateFailure}. ` +
+              `File yang sudah diunggah juga gagal dibersihkan: ${cleanupError.message}`
+          );
+        }
+
+        throw new Error(`Pembaruan tanda tangan gagal: ${updateFailure}`);
+      }
+
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['laporan'] });
+      queryClient.invalidateQueries({ queryKey: ['petugas'] });
     },
   });
 }

@@ -23,6 +23,16 @@ import { ROUTES } from '@/lib/constants';
 import { useToast } from '@/hooks/useToast';
 import { cn } from '@/lib/utils';
 import { TaskLocationPicker } from '@/components/features/tugas/TaskLocationPicker';
+import { SingleImagePicker } from '@/components/shared/SingleImagePicker';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { KODE_PEKERJAAN_OPTIONS } from '@/lib/constants';
+import type { KodePekerjaan } from '@/types';
 
 const schema = z.object({
   judul_tugas: z.string().min(1, 'Judul wajib diisi'),
@@ -30,6 +40,8 @@ const schema = z.object({
   latitude: z.number().nullable().optional(),
   longitude: z.number().nullable().optional(),
   tanggal_tugas: z.string().min(1, 'Tanggal wajib diisi'),
+  kode: z.enum(['1', '2', '3', '4', '5', '6']).optional(),
+  sumber_informasi: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -50,6 +62,8 @@ export default function TugasEditPage() {
   const [selectedPetugas, setSelectedPetugas] = useState<PetugasOption[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [kondisiLapanganFile, setKondisiLapanganFile] = useState<File | null>(null);
+  const [kondisiLapanganUrl, setKondisiLapanganUrl] = useState<string | null>(null);
 
   const {
     register,
@@ -73,7 +87,10 @@ export default function TugasEditPage() {
         latitude: tugasData.latitude ?? null,
         longitude: tugasData.longitude ?? null,
         tanggal_tugas: tugasData.tanggal_tugas,
+        kode: tugasData.kode ?? undefined,
+        sumber_informasi: tugasData.sumber_informasi ?? '',
       });
+      setKondisiLapanganUrl(tugasData.kondisi_lapangan_url ?? null);
 
       // Set selected petugas from junction table
       const allPetugasIds = tugasData.junctionPetugas;
@@ -116,6 +133,8 @@ export default function TugasEditPage() {
         data: {
           ...data,
           id_petugas: selectedPetugas.map((p) => p.id),
+          kondisi_lapangan_file: kondisiLapanganFile,
+          kondisi_lapangan_url: kondisiLapanganUrl,
         },
       });
       toast({
@@ -305,6 +324,46 @@ export default function TugasEditPage() {
                 {...register('tanggal_tugas')}
               />
             </div>
+
+            {/* Kode Jenis Pekerjaan */}
+            <div className="space-y-2">
+              <Label>Kode Jenis Pekerjaan</Label>
+              <Select
+                value={watch('kode') ?? ''}
+                onValueChange={(val) => setValue('kode', val as KodePekerjaan)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Pilih kode pekerjaan (1–6)" />
+                </SelectTrigger>
+                <SelectContent>
+                  {KODE_PEKERJAAN_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Sumber Informasi */}
+            <div className="space-y-2">
+              <Label htmlFor="sumber_informasi">Sumber Informasi</Label>
+              <Input
+                id="sumber_informasi"
+                placeholder="Contoh: Disposisi Pimpinan, Aduan Warga (JAKI/CRM)"
+                {...register('sumber_informasi')}
+              />
+            </div>
+
+            {/* Kondisi Lapangan */}
+            <SingleImagePicker
+              label="Foto Kondisi Lapangan (Opsional)"
+              valueUrl={kondisiLapanganUrl}
+              file={kondisiLapanganFile}
+              onChangeFile={setKondisiLapanganFile}
+              onRemoveExisting={() => setKondisiLapanganUrl(null)}
+              maxSizeMb={2}
+            />
 
             {/* Submit */}
             <Button

@@ -1,223 +1,279 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Download, Filter, FileText } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-
+import { useNavigate } from 'react-router-dom';
+import {
+  CheckCircle2,
+  Eye,
+  FileText,
+  Plus,
+  Settings,
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { PageHeader } from '@/components/shared/PageHeader';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { RoleGate } from '@/components/shared/RoleGate';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useLaporan, useLaporanCoordinates } from '@/hooks/useLaporan';
-import { usePetugasList } from '@/hooks/usePetugasList';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { LaporanMap, LaporanMapPlaceholder } from '@/components/features/laporan';
-import { exportToCSV } from '@/lib/export';
-import { formatDate } from '@/lib/utils';
-import { ROUTES, STATUS_TUGAS } from '@/lib/constants';
+import {
+  useApproveLaporan,
+  useLaporanList,
+} from '@/hooks/useLaporan';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/hooks/useToast';
+import { ROLE_CODES, ROUTES } from '@/lib/constants';
+import type { JenisLaporan, StatusLaporan } from '@/types';
 
 export default function LaporanPage() {
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [petugasId, setPetugasId] = useState('');
+  const navigate = useNavigate();
+  const { profile } = useAuth();
+  const { toast } = useToast();
+  const [jenisFilter, setJenisFilter] = useState<JenisLaporan | 'all'>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusLaporan | 'all'>('all');
 
-  const filters = {
-    startDate: startDate || undefined,
-    endDate: endDate || undefined,
-    petugasId: petugasId || undefined,
+  const { data: laporanList, isLoading } = useLaporanList({
+    jenis: jenisFilter,
+    status: statusFilter,
+  });
+  const approveLaporan = useApproveLaporan();
+
+  const handleApprove = async (laporanId: string) => {
+    if (!profile?.id) return;
+    try {
+      await approveLaporan.mutateAsync({
+        laporanId,
+        kepalaSeksiId: profile.id,
+      });
+      toast({
+        title: 'Laporan disetujui',
+        description:
+          'Nama, NIP, dan tanda tangan Anda otomatis ditambahkan sebagai Koordinator Lapangan.',
+      });
+    } catch (err) {
+      console.error('Failed to approve laporan:', err);
+      toast({
+        title: 'Gagal menyetujui',
+        description: 'Terjadi kesalahan saat menyetujui laporan.',
+        variant: 'destructive',
+      });
+    }
   };
-
-  const { data: laporanData, isLoading } = useLaporan(filters);
-  const { data: coordinates } = useLaporanCoordinates(filters);
-  const { data: petugasList } = usePetugasList();
-
-  const handleExport = () => {
-    if (!laporanData?.tugas) return;
-
-    const exportData = laporanData.tugas.map(t => ({
-      'Tanggal': formatDate(t.tanggal_tugas),
-      'Judul Tugas': t.judul_tugas,
-      'Alamat': t.alamat,
-      'Petugas': t.petugas?.nama_phl || '-',
-      'Status': t.status_tugas,
-    }));
-
-    const filename = `laporan_${startDate || 'all'}_${endDate || 'all'}.csv`;
-    exportToCSV(exportData, filename);
-  };
-
-
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Laporan"
-        description="Lihat laporan dan statistik tugas"
-        actions={
-          <Button variant="outline" onClick={handleExport} disabled={!laporanData?.tugas.length}>
-            <Download className="h-4 w-4 mr-2" />
-            Export CSV
-          </Button>
-        }
-      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Laporan Kinerja</h1>
+          <p className="text-sm text-muted-foreground">
+            Kelola laporan harian dan 3 bulanan PPSU tingkat kelurahan.
+          </p>
+        </div>
 
-      {/* Filters */}
+        <div className="flex flex-wrap gap-2">
+          <RoleGate roles={[ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI]}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate(`${ROUTES.LAPORAN}/konfigurasi`)}
+            >
+              <Settings className="mr-2 h-4 w-4" />
+              Konfigurasi Template
+            </Button>
+          </RoleGate>
+
+          <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button size="sm">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Buat Laporan
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-48 p-2">
+                <div className="grid gap-1">
+                  <Button
+                    variant="ghost"
+                    className="justify-start"
+                    onClick={() =>
+                      navigate(`${ROUTES.LAPORAN}/baru?jenis=harian`)
+                    }
+                  >
+                    Harian
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="justify-start"
+                    onClick={() =>
+                      navigate(`${ROUTES.LAPORAN}/baru?jenis=trimester`)
+                    }
+                  >
+                    3 Bulanan
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </RoleGate>
+        </div>
+      </div>
+
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Filter className="h-4 w-4" />
-            Filter Laporan
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="startDate">Tanggal Mulai</Label>
-              <Input
-                id="startDate"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="endDate">Tanggal Selesai</Label>
-              <Input
-                id="endDate"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="petugas">Petugas</Label>
-              <Select value={petugasId} onValueChange={setPetugasId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Semua Petugas" />
+        <CardHeader className="pb-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <CardTitle className="text-base">Daftar Laporan</CardTitle>
+            <div className="flex flex-wrap gap-2">
+              <Select
+                value={jenisFilter}
+                onValueChange={(v) => setJenisFilter(v as JenisLaporan | 'all')}
+              >
+                <SelectTrigger className="w-[150px]">
+                  <SelectValue placeholder="Semua Jenis" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Semua Petugas</SelectItem>
-                  {petugasList?.map((petugas) => (
-                    <SelectItem key={petugas.id} value={petugas.id}>
-                      {petugas.nama_phl}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="all">Semua Jenis</SelectItem>
+                  <SelectItem value="harian">Harian</SelectItem>
+                  <SelectItem value="trimester">3 Bulanan</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select
+                value={statusFilter}
+                onValueChange={(v) => setStatusFilter(v as StatusLaporan | 'all')}
+              >
+                <SelectTrigger className="w-[160px]">
+                  <SelectValue placeholder="Semua Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Semua Status</SelectItem>
+                  <SelectItem value="menunggu">Menunggu</SelectItem>
+                  <SelectItem value="disetujui">Disetujui</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
-
-          {(startDate || endDate || petugasId) && (
-            <div className="mt-4 flex justify-end">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setStartDate('');
-                  setEndDate('');
-                  setPetugasId('');
-                }}
-              >
-                Reset Filter
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-
-
-      {/* Map */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Peta Lokasi Tugas</CardTitle>
         </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <Skeleton className="h-[300px] rounded-lg" />
-          ) : coordinates && coordinates.length > 0 ? (
-            <LaporanMap coordinates={coordinates} height="300px" />
-          ) : (
-            <LaporanMapPlaceholder height="300px" />
-          )}
-          {coordinates && coordinates.length > 0 && (
-            <p className="text-sm text-muted-foreground mt-2">
-              {coordinates.length} lokasi tugas ditampilkan
-            </p>
-          )}
-        </CardContent>
-      </Card>
 
-      {/* List */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2">
-            <FileText className="h-4 w-4" />
-            Daftar Tugas
-          </CardTitle>
-        </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="space-y-3">
-              <Skeleton className="h-16 rounded-lg" />
-              <Skeleton className="h-16 rounded-lg" />
-              <Skeleton className="h-16 rounded-lg" />
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
             </div>
-          ) : !laporanData?.tugas.length ? (
-            <p className="text-center text-muted-foreground py-8">
-              Tidak ada data tugas
-            </p>
+          ) : !laporanList || laporanList.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-10 text-center text-muted-foreground">
+              <FileText className="mb-2 h-10 w-10 opacity-40" />
+              <p className="text-sm">Belum ada laporan yang sesuai filter.</p>
+            </div>
           ) : (
-            <div className="space-y-3">
-              {laporanData?.tugas.map((tugas) => (
-                <Link
-                  key={tugas.id}
-                  to={ROUTES.TUGAS_DETAIL.replace(':id', tugas.id)}
-                  className="block group"
-                >
-                  <Card className="cursor-pointer hover:border-primary/50 transition-colors">
-                    <CardContent className="p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-foreground truncate group-hover:text-primary transition-colors">
-                            {tugas.judul_tugas}
-                          </h4>
-                          <p className="text-sm text-muted-foreground truncate">
-                            {tugas.alamat}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {formatDate(tugas.tanggal_tugas)} • {tugas.petugas?.nama_phl || '-'}
-                          </p>
-                        </div>
+            <TooltipProvider>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-left text-muted-foreground">
+                      <th className="py-2.5 pr-4 font-medium">Jenis</th>
+                      <th className="py-2.5 pr-4 font-medium">Tanggal / Periode</th>
+                      <th className="py-2.5 pr-4 font-medium">Operator</th>
+                      <th className="py-2.5 pr-4 text-center font-medium">Item</th>
+                      <th className="py-2.5 pr-4 text-center font-medium">Status</th>
+                      <th className="py-2.5 text-center font-medium">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {laporanList.map((item) => {
+                      const itemCount = item.laporan_item?.[0]?.count ?? 0;
+                      return (
+                        <tr key={item.id} className="hover:bg-muted/40">
+                          <td className="py-3 pr-4 font-medium capitalize">
+                            {item.jenis_laporan === 'trimester'
+                              ? '3 Bulanan'
+                              : 'Harian'}
+                          </td>
+                          <td className="py-3 pr-4">
+                            {item.tanggal_laporan}
+                            {item.periode_akhir ? ` s/d ${item.periode_akhir}` : ''}
+                          </td>
+                          <td className="py-3 pr-4">
+                            {item.operator?.nama_phl || '-'}
+                          </td>
+                          <td className="py-3 pr-4 text-center">{itemCount}</td>
+                          <td className="py-3 pr-4 text-center">
+                            <Badge
+                              variant={
+                                item.status === 'disetujui'
+                                  ? 'success'
+                                  : 'warning'
+                              }
+                            >
+                              {item.status === 'disetujui'
+                                ? 'Disetujui'
+                                : 'Menunggu'}
+                            </Badge>
+                          </td>
+                          <td className="py-3">
+                            <div className="flex items-center justify-center gap-1">
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 p-0"
+                                    aria-label="Lihat Detail Laporan"
+                                    onClick={() =>
+                                      navigate(`${ROUTES.LAPORAN}/${item.id}`)
+                                    }
+                                  >
+                                    <Eye className="h-4 w-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>Lihat Detail & PDF</TooltipContent>
+                              </Tooltip>
 
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
+                              {item.status === 'menunggu' && (
+                                <RoleGate roles={[ROLE_CODES.KEPALA_SESI]}>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8 p-0 text-emerald-600 hover:text-emerald-700"
+                                        aria-label="Setujui Laporan"
+                                        disabled={approveLaporan.isPending}
+                                        onClick={() => handleApprove(item.id)}
+                                      >
+                                        <CheckCircle2 className="h-4 w-4" />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Setujui Laporan</TooltipContent>
+                                  </Tooltip>
+                                </RoleGate>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </TooltipProvider>
           )}
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  color = 'text-foreground',
-}: {
-  label: string;
-  value: number;
-  color?: string;
-}) {
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className={`text-2xl font-bold ${color}`}>{value}</p>
-      </CardContent>
-    </Card>
   );
 }

@@ -91,3 +91,14 @@ export const BULAN_OPTIONS = [
   { value: '11', label: 'November' },
   { value: '12', label: 'Desember' },
 ] as const;
+
+export const DEFAULT_KELURAHAN = 'Kelurahan Kalisari';
+
+export const KODE_PEKERJAAN_OPTIONS = [
+  { value: '1', label: '1 : Jalan' },
+  { value: '2', label: '2 : Saluran' },
+  { value: '3', label: '3 : Taman' },
+  { value: '4', label: '4 : Penerangan Jalan Umum' },
+  { value: '5', label: '5 : Kebersihan' },
+  { value: '6', label: '6 : Pengangkutan Sampah' },
+] as const;

@@ -22,6 +22,16 @@ import { ROUTES } from '@/lib/constants';
 import { useToast } from '@/hooks/useToast';
 import { cn } from '@/lib/utils';
 import { TaskLocationPicker } from '@/components/features/tugas/TaskLocationPicker';
+import { SingleImagePicker } from '@/components/shared/SingleImagePicker';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { KODE_PEKERJAAN_OPTIONS } from '@/lib/constants';
+import type { KodePekerjaan } from '@/types';
 
 const schema = z.object({
   judul_tugas: z.string().min(1, 'Judul wajib diisi'),
@@ -29,6 +39,8 @@ const schema = z.object({
   latitude: z.number().nullable().optional(),
   longitude: z.number().nullable().optional(),
   tanggal_tugas: z.string().min(1, 'Tanggal wajib diisi'),
+  kode: z.enum(['1', '2', '3', '4', '5', '6']).optional(),
+  sumber_informasi: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -47,6 +59,7 @@ export default function TugasNewPage() {
   const [selectedPetugas, setSelectedPetugas] = useState<PetugasOption[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [kondisiLapanganFile, setKondisiLapanganFile] = useState<File | null>(null);
 
   const {
     register,
@@ -100,6 +113,7 @@ export default function TugasNewPage() {
       await createTugas.mutateAsync({
         ...data,
         id_petugas: selectedPetugas.map((p) => p.id),
+        kondisi_lapangan_file: kondisiLapanganFile,
       });
       toast({
         title: 'Berhasil',
@@ -110,7 +124,7 @@ export default function TugasNewPage() {
       console.error('Failed to create tugas:', err);
       toast({
         title: 'Gagal',
-        description: 'Gagal membuat tugas. Silakan coba lagi.',
+        description: err instanceof Error ? err.message : 'Gagal membuat tugas. Silakan coba lagi.',
         variant: 'destructive',
       });
     }
@@ -263,6 +277,44 @@ export default function TugasNewPage() {
                 {...register('tanggal_tugas')}
               />
             </div>
+
+            {/* Kode Jenis Pekerjaan */}
+            <div className="space-y-2">
+              <Label>Kode Jenis Pekerjaan</Label>
+              <Select
+                value={watch('kode') ?? ''}
+                onValueChange={(val) => setValue('kode', val as KodePekerjaan)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Pilih kode pekerjaan (1–6)" />
+                </SelectTrigger>
+                <SelectContent>
+                  {KODE_PEKERJAAN_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Sumber Informasi */}
+            <div className="space-y-2">
+              <Label htmlFor="sumber_informasi">Sumber Informasi</Label>
+              <Input
+                id="sumber_informasi"
+                placeholder="Contoh: Disposisi Pimpinan, Aduan Warga (JAKI/CRM)"
+                {...register('sumber_informasi')}
+              />
+            </div>
+
+            {/* Kondisi Lapangan */}
+            <SingleImagePicker
+              label="Foto Kondisi Lapangan (Opsional)"
+              file={kondisiLapanganFile}
+              onChangeFile={setKondisiLapanganFile}
+              maxSizeMb={2}
+            />
 
             {/* Submit */}
             <Button

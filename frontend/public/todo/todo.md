@@ -4,6 +4,7 @@
 
 - Create Tugas
   - [x] Punya fitur untuk ngepick lokasi dari maps langsung atau cari dari field alamat
+  - [-] Hold request create tugas jika salah satu request(database atau storage) gagal
 
 - List tugas
   - [x] Overflow scrolling
@@ -17,16 +18,17 @@
   - [x] Tambahin pin lokasi yang diassign sama kepala seksi dan pin lokasi yang difetch dari lokasi petugas
 
 - Laporan
-  - [ ] Hapus metrik status tugas
-  - [ ] Hapus map
-  - [x] Card laporan dapat diklik untuk melihat detail pengerjaan tugas
-
+  - [x] Nama Kelurahan diatur dari konfigurasi template laporan
+  - [x] Nama ketua kelompok merupakan nama operator bukan email
+  - [x] Bucket tanda tangan hanya dapat menyimpan satu tanda tangan untuk satu user
 - Akun
   - [x] Ubah komponen dropdown petugasnya jadi komponen combobox(popover + command)
   - [ ] Data akun gabisa difetch(edge function belom kedeploy)
 
 - Penilaian
   - [ ] Aksi data penilaian diganti jadi hold di halaman mobile
+- Map
+  - [ ] Jadikan styling pin yang ada di create laporan sebagai default
 
 ## Service Workers
 

@@ -92,9 +92,9 @@ Mengacu pada **FORMAT 2** di formulir resmi.
 
 ```
 1. Operator membuka halaman Laporan → klik "Buat Laporan Harian"
-2. Operator memilih tanggal via date picker
-3. Sistem menampilkan daftar tugas pada tanggal tersebut
-   (dari tugas_header WHERE tanggal_tugas = tanggal_dipilih) beserta log pengerjaan (`tugas_log`)
+2. Operator memilih **Kode** pekerjaan (`1`–`6`) dan **tanggal** via date picker
+3. Sistem menampilkan daftar tugas pada tanggal dan kode tersebut
+   (dari `tugas_header WHERE tanggal_tugas = tanggal_dipilih AND kode = kode_dipilih`) beserta log pengerjaan (`tugas_log`)
    → Kolom SUMBER INFORMASI dan KONDISI LAPANGAN sudah terisi dari `tugas_header`
 4. Operator memilih tugas yang akan dimasukkan ke laporan (checkbox)
 5. Untuk setiap tugas yang dipilih, Operator:
@@ -112,8 +112,8 @@ Mengacu pada **FORMAT 2** di formulir resmi.
 
 ```
 1. Operator membuka halaman Laporan → klik "Buat Laporan 3 Bulanan"
-2. Operator memilih rentang bulan (misal: Januari–Maret)
-3. Sistem menampilkan daftar tugas dalam rentang tersebut, diurutkan tanggal ascending, beserta log pengerjaan (`tugas_log`)
+2. Operator memilih **Kode** pekerjaan (`1`–`6`) dan **rentang bulan** (misal: Januari–Maret)
+3. Sistem menampilkan daftar tugas dalam rentang dan kode tersebut (`WHERE tanggal_tugas BETWEEN periode_awal AND periode_akhir AND kode = kode_dipilih`), diurutkan tanggal ascending, beserta log pengerjaan (`tugas_log`)
 4. Operator memilih tugas yang akan dimasukkan ke laporan (checkbox)
 5. Untuk setiap tugas yang dipilih, Operator:
    - Memilih/mengonfirmasi foto Proses Pekerjaan dari `tugas_log.url_foto`
@@ -135,18 +135,30 @@ Mengacu pada **FORMAT 2** di formulir resmi.
    - Nama Kepala Seksi ter-autofill sebagai "Koordinator Lapangan" di footer PDF
 ```
 
+### 4.4 Pola Interaksi UI Pembuatan Laporan (Wireframe Final)
+
+Mengacu pada [`wireframe_laporan_final.excalidraw`](./references/wireframe_laporan_final.excalidraw):
+
+- **Tampilan Desktop (Alternatif 1 — Inline Accordion):**
+  - Header form menampilkan field filter `Kode`, `Tipe`, dan `Tanggal / Periode`.
+  - Setiap tugas ditampilkan sebagai card dengan checkbox. Saat dicentang, card **expand ke bawah (inline accordion)** untuk menampilkan data otomatis (`Sumber Informasi`, `Kondisi Lapangan`), pemilih foto log `Finished`, serta **quick-pick chip keterangan** per petugas + `<Textarea>` keterangan.
+- **Tampilan Mobile (Kombinasi Alternatif 1 & Alternatif 3):**
+  - **Header Form:** Menggunakan desain field header dari **Alternatif 1** (`Kode`, `Tipe`, dan `Tanggal / Periode` tersusun ringkas di atas daftar tugas).
+  - **Pemilihan Tugas & Detail:** Menggunakan pendekatan **Alternatif 3 (Bottom Sheet)** — daftar tugas tetap ringkas (menampilkan judul, petugas, dan badge status/jumlah foto `Finished`), dan mengetuk tombol atur pada tugas membuka **Bottom Sheet** untuk memilih foto `Finished` serta chip keterangan tanpa berpindah halaman/route.
+
 ---
 
 ## 5. Struktur Data
 
 ### Perubahan pada Tabel: `tugas_header` (kolom baru)
 
-| Kolom                  | Tipe        | Keterangan                                                                                                                                                                                 |
-| ---------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `sumber_informasi`     | text / null | Sumber informasi tugas (input teks biasa). Contoh: _Rencana Kerja, Disposisi Pimpinan, Aduan Warga (JAKI/CRM), Inspeksi Lapangan_. Diisi saat pembuatan tugas oleh Kepala Seksi.           |
-| `kondisi_lapangan_url` | text / null | URL foto kondisi lapangan, diunggah sebagai gambar (maks. 1 file, < 2 MB) dan disimpan di **Supabase Storage** (bucket: `kondisi-lapangan`). Diisi saat pembuatan tugas oleh Kepala Seksi. |
+| Kolom                  | Tipe                                      | Keterangan                                                                                                                                                                                 |
+| ---------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `kode`                 | enum(`1`, `2`, `3`, `4`, `5`, `6`)        | Kode jenis pekerjaan sesuai formulir resmi (`1`: Jalan, `2`: Saluran, `3`: Taman, `4`: Penerangan Jalan Umum, `5`: Kebersihan, `6`: Pengangkutan Sampah). Diisi saat pembuatan tugas oleh Kepala Seksi dan digunakan sebagai filter tugas saat pembuatan laporan. |
+| `sumber_informasi`     | text / null                               | Sumber informasi tugas (input teks biasa). Contoh: _Rencana Kerja, Disposisi Pimpinan, Aduan Warga (JAKI/CRM), Inspeksi Lapangan_. Diisi saat pembuatan tugas oleh Kepala Seksi.           |
+| `kondisi_lapangan_url` | text / null                               | URL foto kondisi lapangan, diunggah sebagai gambar (maks. 1 file, < 2 MB) dan disimpan di **Supabase Storage** (bucket: `kondisi-lapangan`). Diisi saat pembuatan tugas oleh Kepala Seksi. |
 
-> Kedua kolom baru ini ditambahkan ke form pembuatan tugas (`/tugas/baru`, `/tugas/:id/edit`). `sumber_informasi` berupa input teks biasa, `kondisi_lapangan_url` berupa image picker (maks. 1 gambar, < 2 MB).
+> Ketiga kolom baru ini ditambahkan ke form pembuatan tugas (`/tugas/baru`, `/tugas/:id/edit`). `kode` berupa select enum (`1`–`6`), `sumber_informasi` berupa input teks biasa, dan `kondisi_lapangan_url` berupa image picker (maks. 1 gambar, < 2 MB).
 
 ### Tabel: `laporan_header`
 

@@ -24,6 +24,7 @@ export interface MasterPetugas {
   email: string;
   role_id: number;
   status_aktif: boolean;
+  ttd_url?: string | null;
   role?: Role;
 }
 
@@ -36,6 +37,9 @@ export interface TugasHeader {
   longitude?: number | null;
   tanggal_tugas: string;
   status_tugas: StatusTugas;
+  kode?: KodePekerjaan | null;
+  sumber_informasi?: string | null;
+  kondisi_lapangan_url?: string | null;
   created_at: string;
   petugas?: MasterPetugas;
   logs?: TugasLog[];
@@ -158,4 +162,50 @@ export interface PenilaianFormData {
   skor_tanggung_jawab: number;
   skor_kepatuhan: number;
   catatan: string;
+}
+
+export type KodePekerjaan = '1' | '2' | '3' | '4' | '5' | '6';
+export type JenisLaporan = 'harian' | 'trimester';
+export type StatusLaporan = 'menunggu' | 'disetujui';
+
+export interface LaporanTemplateConfig {
+  id: string;
+  kelurahan?: string | null;
+  nama_lurah: string;
+  nip_lurah: string;
+  updated_by?: string | null;
+  updated_at: string;
+}
+
+export interface LaporanItem {
+  id: string;
+  id_laporan: string;
+  id_tugas: string;
+  id_tugas_log?: string | null;
+  nomor_urut: number;
+  foto_proses_url: string[] | string | null;
+  keterangan?: string | null;
+  created_at: string;
+  tugas?: TugasHeader & {
+    tugas_petugas?: Array<{
+      petugas?: Pick<MasterPetugas, 'id' | 'nama_phl'> | null;
+    }>;
+  };
+}
+
+export interface LaporanHeader {
+  id: string;
+  jenis_laporan: JenisLaporan;
+  kelurahan: string;
+  tanggal_laporan: string;
+  periode_akhir?: string | null;
+  status: StatusLaporan;
+  id_operator: string;
+  id_kepala_seksi?: string | null;
+  approved_at?: string | null;
+  created_at: string;
+  operator?: Pick<MasterPetugas, 'id' | 'nama_phl' | 'ttd_url'>;
+  kepala_seksi?: Pick<MasterPetugas, 'id' | 'nama_phl' | 'nik' | 'ttd_url'> | null;
+  items?: LaporanItem[];
+  laporan_item?: Array<{ count: number }>;
 }

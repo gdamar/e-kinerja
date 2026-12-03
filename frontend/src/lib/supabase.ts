@@ -20,6 +20,8 @@ export const STORAGE_BUCKETS = {
   FOTO_TUGAS: 'tugas-foto',
   LAMPIRAN_CUTI: 'cuti-lampiran',
   LAMPIRAN_BANDING: 'penilaian-lampiran',
+  KONDISI_LAPANGAN: 'kondisi-lapangan',
+  TANDA_TANGAN: 'tanda-tangan',
 } as const;
 
 // Helper to get public URL for storage
