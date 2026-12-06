@@ -41,7 +41,7 @@ export interface TugasHeader {
   sumber_informasi?: string | null;
   kondisi_lapangan_url?: string | null;
   created_at: string;
-  petugas?: MasterPetugas;
+  petugas?: Pick<MasterPetugas, 'id' | 'nama_phl'>;
   logs?: TugasLog[];
   individual_status?: StatusTugas;
 }
@@ -60,7 +60,7 @@ export interface TugasLog {
   deskripsi: string;
   url_foto: string | string[];
   created_at: string;
-  petugas?: MasterPetugas;
+  petugas?: Pick<MasterPetugas, 'id' | 'nama_phl'>;
 }
 
 export interface Cuti {

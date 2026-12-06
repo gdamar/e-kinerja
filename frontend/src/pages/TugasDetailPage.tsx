@@ -10,21 +10,34 @@ import { TahapanProgress } from '@/components/features/tugas/TahapanProgress';
 import { useTugasDetail } from '@/hooks/useTugasDetail';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { TugasLogForm } from '@/components/features/tugas/TugasLogForm';
+import { OfflineTaskPhoto } from '@/components/features/tugas/OfflineTaskPhoto';
 import { ROUTES, ROLE_CODES } from '@/lib/constants';
 import { formatDate, formatDateTime, statusToVariant, isTaskForToday } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { OfflineStatusNotice } from '@/components/shared/OfflineStatusNotice';
+import { OfflineTaskDataUnavailableError } from '@/lib/offline-task-cache';
 import type { TahapanTugas } from '@/types';
 
 export default function TugasDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const { profile } = useAuth();
+  const { taskProfile: profile } = useAuth();
+  const isOnline = useOnlineStatus();
 
-  const { data: tugas, isLoading, error } = useTugasDetail(id!);
+  const {
+    data: tugasResult,
+    isLoading,
+    error,
+  } = useTugasDetail(id!);
+  const tugas = tugasResult?.task;
+  const isOffline = !isOnline || tugasResult?.source === 'cache';
 
   // Only petugas can submit Laporan Tahapan
-  const isPetugas = profile?.role?.nama_role === ROLE_CODES.PETUGAS;
+  const isPetugas =
+    profile?.role?.role_code === ROLE_CODES.PETUGAS ||
+    profile?.role?.nama_role?.toLowerCase() === ROLE_CODES.PETUGAS;
 
   if (isLoading) {
     return (
@@ -45,7 +58,11 @@ export default function TugasDetailPage() {
         </Button>
         <Card className="mt-4">
           <CardContent className="p-6 text-center">
-            <p className="text-muted-foreground">Gagal memuat detail tugas</p>
+            <p className="text-muted-foreground">
+              {error instanceof OfflineTaskDataUnavailableError
+                ? 'Detail tugas ini belum tersimpan untuk akses offline. Buka detailnya saat online terlebih dahulu.'
+                : 'Gagal memuat detail tugas. Periksa koneksi atau layanan backend, lalu coba lagi.'}
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -75,7 +92,7 @@ export default function TugasDetailPage() {
       : null;
 
   const isToday = isTaskForToday(tugas.tanggal_tugas);
-  const canReport = nextStage && myStatus !== 'Selesai' && isToday;
+  const canReport = nextStage && myStatus !== 'Selesai' && isToday && isOnline;
 
   return (
     <div className="space-y-6">
@@ -84,6 +101,8 @@ export default function TugasDetailPage() {
         <ArrowLeft className="h-4 w-4 mr-2" />
         Kembali
       </Button>
+
+      {isOffline && <OfflineStatusNotice />}
 
       {/* Task Info */}
       <Card>
@@ -195,13 +214,19 @@ export default function TugasDetailPage() {
                 </div>
               </CardContent>
             </Card>
+          ) : !isOnline ? (
+            <Card className="border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/20">
+              <CardContent className="p-4 text-sm text-amber-900 dark:text-amber-200">
+                Koneksi internet diperlukan untuk mengirim laporan tahapan.
+              </CardContent>
+            </Card>
           ) : null}
         </>
       )}
 
       {/* Log Entries */}
       <div>
-        <h2 className="text-lg font-semibold mb-3">Riwayat Laporan</h2>
+        <h2 className="text-lg font-semibold mb-3">Riwayat Progres Pengerjaan</h2>
 
         {!tugas.logs?.length ? (
           <Card>
@@ -239,12 +264,22 @@ export default function TugasDetailPage() {
                   {log.url_foto && (log.url_foto as unknown as string[]).length > 0 && (
                     <div className="flex gap-2 overflow-x-auto pb-1">
                       {(log.url_foto as unknown as string[]).map((url: string, idx: number) => (
-                        <img
-                          key={idx}
-                          src={url}
-                          alt={`Foto ${idx + 1}`}
-                          className="h-20 w-20 object-cover rounded-md shrink-0"
-                        />
+                        isPetugas && profile ? (
+                          <OfflineTaskPhoto
+                            key={idx}
+                            userId={profile.id}
+                            url={url}
+                            alt={`Foto ${idx + 1}`}
+                            className="h-20 w-20 object-cover rounded-md shrink-0"
+                          />
+                        ) : (
+                          <img
+                            key={idx}
+                            src={url}
+                            alt={`Foto ${idx + 1}`}
+                            className="h-20 w-20 object-cover rounded-md shrink-0"
+                          />
+                        )
                       ))}
                     </div>
                   )}

@@ -13,7 +13,8 @@ export default function PetugasDetailPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { data: petugas, isLoading: isLoadingPetugas } = useMasterPetugasById(id || '');
-  const { data: tugasList } = useTugasList();
+  const { data: tugasListResult } = useTugasList();
+  const tugasList = tugasListResult?.items;
 
   // Filter tugas by this petugas
   const petugasTugas = tugasList?.filter(

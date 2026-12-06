@@ -58,6 +58,13 @@ function MapBoundsUpdater({
   const map = useMap();
 
   useEffect(() => {
+    const container = map.getContainer();
+    const stopWheel = (e: WheelEvent) => e.stopPropagation();
+    container.addEventListener('wheel', stopWheel, { passive: true });
+    return () => container.removeEventListener('wheel', stopWheel);
+  }, [map]);
+
+  useEffect(() => {
     if (petugasPos && targetPos) {
       const bounds = L.latLngBounds([petugasPos, targetPos]);
       map.fitBounds(bounds, { padding: [40, 40], maxZoom: 17 });
@@ -292,9 +299,7 @@ export function LocationPicker({
             scrollWheelZoom={true}
             style={{ height: '100%', width: '100%' }}
             zoomControl={false}
-            whenCreated={map => {
-              map.getContainer().addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
-            }}>
+          >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

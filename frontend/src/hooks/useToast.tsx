@@ -56,19 +56,19 @@ export function Toaster({ toasts: propToasts }: { toasts?: Toast[] } = {}) {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0">
+    <div className="fixed top-3 left-1/2 -translate-x-1/2 sm:top-auto sm:bottom-4 sm:left-auto sm:right-4 sm:translate-x-0 z-[9999] flex flex-col items-center sm:items-end gap-1.5 sm:gap-2 pointer-events-none w-[calc(100%-2rem)] max-w-xs sm:max-w-sm sm:w-full">
       {toasts.map((t) => (
         <div
           key={t.id}
-          className={`pointer-events-auto rounded-lg shadow-xl p-4 min-w-[280px] border transition-all animate-in slide-in-from-bottom-2 sm:slide-in-from-right duration-200 ${
+          className={`pointer-events-auto w-full sm:min-w-[280px] rounded-lg shadow-lg sm:shadow-xl px-3 py-2 sm:p-4 border transition-all animate-in slide-in-from-top-2 sm:slide-in-from-right duration-200 ${
             t.variant === 'destructive'
               ? 'bg-[#EF4444] text-white border-red-600'
               : 'bg-white text-stone-900 border-stone-200'
           }`}
         >
-          <p className="font-semibold text-sm leading-tight">{t.title}</p>
+          <p className="font-semibold text-xs sm:text-sm leading-tight">{t.title}</p>
           {t.description && (
-            <p className={`text-xs mt-1 leading-relaxed ${t.variant === 'destructive' ? 'text-white/90' : 'text-stone-600'}`}>
+            <p className={`text-[11px] sm:text-xs mt-0.5 sm:mt-1 leading-snug sm:leading-relaxed ${t.variant === 'destructive' ? 'text-white/90' : 'text-stone-600'}`}>
               {t.description}
             </p>
           )}

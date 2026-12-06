@@ -4,6 +4,7 @@ import { ROUTES, ROLE_CODES } from '@/lib/constants';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { RoleGate } from '@/components/shared/RoleGate';
+import { RouteErrorPage } from '@/components/shared/RouteErrorPage';
 
 // Lazy load pages for better performance
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'));
@@ -43,6 +44,7 @@ export function createRouter() {
   return createBrowserRouter([
     {
       path: ROUTES.LOGIN,
+      errorElement: <RouteErrorPage fullScreen />,
       element: (
         <Suspense fallback={<LoadingFallback />}>
           <LoginPage />
@@ -52,7 +54,11 @@ export function createRouter() {
     {
       path: '/',
       element: <AppLayout />,
+      errorElement: <RouteErrorPage fullScreen />,
       children: [
+        {
+          errorElement: <RouteErrorPage />,
+          children: [
         {
           index: true,
           element: <Navigate to={ROUTES.DASHBOARD} replace />,
@@ -278,6 +284,8 @@ export function createRouter() {
               </Suspense>
             </RoleGate>
           ),
+        },
+          ],
         },
       ],
     },

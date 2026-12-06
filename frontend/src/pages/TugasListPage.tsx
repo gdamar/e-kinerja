@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTugasList } from '@/hooks/useTugasList';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useDeleteTugas } from '@/hooks/useTugasMutation';
 import { RoleGate } from '@/components/shared/RoleGate';
 import { ROUTES, STATUS_TUGAS, ROLE_CODES } from '@/lib/constants';
@@ -18,6 +19,8 @@ import { formatDate } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import type { StatusTugas } from '@/types';
+import { OfflineTaskDataUnavailableError } from '@/lib/offline-task-cache';
+import { OfflineStatusNotice } from '@/components/shared/OfflineStatusNotice';
 /* 
  *BUG: Card list tugas overlap sama bottom navbar
  *BUG: Hasil search belum ke filter
@@ -41,10 +44,18 @@ export default function TugasListPage() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const { data: tugas, isLoading } = useTugasList({
+  const {
+    data: tugasResult,
+    isLoading,
+    error,
+    refetch,
+  } = useTugasList({
     search: debouncedSearch || undefined,
     status: statusFilter || undefined,
   });
+  const isOnline = useOnlineStatus();
+  const tugas = tugasResult?.items;
+  const isOffline = !isOnline || tugasResult?.source === 'cache';
 
   // Group by date
   const groupedTugas = tugas?.reduce((acc, t) => {
@@ -97,6 +108,8 @@ export default function TugasListPage() {
         </CardContent>
       </Card>
 
+      {isOffline && <OfflineStatusNotice />}
+
       {/* Task List */}
       {isLoading ? (
         <div className="space-y-4">
@@ -104,6 +117,19 @@ export default function TugasListPage() {
             <Skeleton key={i} className="h-24 rounded-lg" />
           ))}
         </div>
+      ) : error ? (
+        <Card>
+          <CardContent className="p-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              {error instanceof OfflineTaskDataUnavailableError
+                ? 'Daftar tugas belum tersimpan untuk akses offline. Buka halaman ini saat online terlebih dahulu.'
+                : 'Gagal memuat tugas. Periksa koneksi atau layanan backend, lalu coba lagi.'}
+            </p>
+            <Button className="mt-4" variant="outline" onClick={() => void refetch()}>
+              Coba Lagi
+            </Button>
+          </CardContent>
+        </Card>
       ) : !tugas?.length ? (
         <Card>
           <CardContent className="p-8">

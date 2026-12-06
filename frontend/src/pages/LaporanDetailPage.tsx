@@ -16,6 +16,15 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { normalizeFotoUrls } from '@/lib/laporan-pdf';
 import { ROLE_CODES, ROUTES } from '@/lib/constants';
+import { formatDate } from '@/lib/utils';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
 export default function LaporanDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -135,8 +144,10 @@ export default function LaporanDetailPage() {
           <div>
             <span className="text-muted-foreground">Tanggal / Periode:</span>
             <p className="font-medium">
-              {laporan.tanggal_laporan}
-              {laporan.periode_akhir ? ` s/d ${laporan.periode_akhir}` : ''}
+              {formatDate(laporan.tanggal_laporan)}
+              {laporan.periode_akhir
+                ? ` s/d ${formatDate(laporan.periode_akhir)}`
+                : ''}
             </p>
           </div>
           <div>
@@ -164,29 +175,29 @@ export default function LaporanDetailPage() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b text-left text-muted-foreground">
-                  <th className="py-2 pr-3 font-medium">No</th>
-                  <th className="py-2 pr-3 font-medium">Penanganan</th>
-                  <th className="py-2 pr-3 font-medium">Lokasi</th>
-                  <th className="py-2 pr-3 font-medium">Proses Pekerjaan</th>
-                  <th className="py-2 font-medium">Keterangan</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
+            <Table className="w-full text-sm">
+              <TableHeader>
+                <TableRow className="border-b text-left text-muted-foreground">
+                  <TableHead className="py-2 pr-3 font-medium">No</TableHead>
+                  <TableHead className="py-2 pr-3 font-medium">Penanganan</TableHead>
+                  <TableHead className="py-2 pr-3 font-medium">Lokasi</TableHead>
+                  <TableHead className="py-2 pr-3 font-medium">Proses Pekerjaan</TableHead>
+                  <TableHead className="py-2 font-medium">Keterangan</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y">
                 {(laporan.items ?? []).map((item) => {
                   const fotos = normalizeFotoUrls(item.foto_proses_url);
                   return (
-                    <tr key={item.id}>
-                      <td className="py-3 pr-3 align-top">{item.nomor_urut}</td>
-                      <td className="py-3 pr-3 align-top font-medium">
+                    <TableRow key={item.id}>
+                      <TableCell className="py-3 pr-3 align-top">{item.nomor_urut}</TableCell>
+                      <TableCell className="py-3 pr-3 align-top font-medium">
                         {item.tugas?.judul_tugas || '-'}
-                      </td>
-                      <td className="py-3 pr-3 align-top text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="py-3 pr-3 align-top text-muted-foreground">
                         {item.tugas?.alamat || '-'}
-                      </td>
-                      <td className="py-3 pr-3 align-top">
+                      </TableCell>
+                      <TableCell className="py-3 pr-3 align-top">
                         {fotos.length === 0 ? (
                           <span className="text-muted-foreground">-</span>
                         ) : (
@@ -201,15 +212,15 @@ export default function LaporanDetailPage() {
                             ))}
                           </div>
                         )}
-                      </td>
-                      <td className="py-3 align-top">
+                      </TableCell>
+                      <TableCell className="py-3 align-top">
                         {item.keterangan || '-'}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>

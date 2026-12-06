@@ -8,11 +8,12 @@ import { Label } from '@/components/ui/label';
 import { LocationPicker } from './LocationPicker';
 import { ImageUploader } from './ImageUploader';
 import { useSubmitTugasLog } from '@/hooks/useTugasMutation';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import type { TahapanTugas } from '@/types';
 import { MIN_FOTO_PER_LOG, MAX_RADIUS_TUGAS_METER } from '@/lib/constants';
 import { calculateDistanceMeter, isTaskForToday } from '@/lib/utils';
 import { useToast } from '@/hooks/useToast';
-import { AlertTriangle, CheckCircle, RefreshCw } from 'lucide-react';
+import { AlertTriangle, CheckCircle } from 'lucide-react';
 
 const schema = z.object({
   deskripsi: z.string().min(1, 'Deskripsi wajib diisi'),
@@ -43,46 +44,10 @@ export function TugasLogForm({
   const [files, setFiles] = useState<File[]>([]);
   const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number; accuracy: number } | null>(null);
   const [isSubmittingLocal, setIsSubmittingLocal] = useState(false);
-  const [isRefreshingGps, setIsRefreshingGps] = useState(false);
   const { toast } = useToast();
 
   const submitLog = useSubmitTugasLog();
-
-  const handleRefreshGps = () => {
-    if (!navigator.geolocation) {
-      toast({
-        title: 'Geolokasi Tidak Didukung',
-        description: 'Browser Anda tidak mendukung fitur geolokasi.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    setIsRefreshingGps(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setCoordinates({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracy: pos.coords.accuracy,
-        });
-        setIsRefreshingGps(false);
-        toast({
-          title: 'Lokasi Diperbarui',
-          description: 'Koordinat GPS berhasil diperbarui.',
-        });
-      },
-      (err) => {
-        console.warn('Refresh GPS error:', err);
-        setIsRefreshingGps(false);
-        toast({
-          title: 'Gagal Memperbarui GPS',
-          description: 'Pastikan izin lokasi pada browser diaktifkan.',
-          variant: 'destructive',
-        });
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
-  };
+  const isOnline = useOnlineStatus();
 
   // Calculate distance between current GPS and task target location
   const distanceToTarget =
@@ -112,6 +77,15 @@ export function TugasLogForm({
   const onSubmit = async (data: FormData) => {
     // Prevent double submit
     if (isSubmittingLocal || submitLog.isPending) return;
+
+    if (!isOnline) {
+      toast({
+        title: 'Koneksi Diperlukan',
+        description: 'Sambungkan ke internet untuk mengirim laporan tahapan.',
+        variant: 'destructive',
+      });
+      return;
+    }
 
     if (tanggalTugas && !isTaskForToday(tanggalTugas)) {
       toast({
@@ -245,7 +219,17 @@ export function TugasLogForm({
       />
 
       {/* Submit */}
-      <Button type="submit" className="w-full" isLoading={isSubmitting} disabled={isSubmitting}>
+      {!isOnline && (
+        <p className="text-sm text-status-error">
+          Koneksi internet diperlukan untuk mengirim laporan tahapan.
+        </p>
+      )}
+      <Button
+        type="submit"
+        className="w-full"
+        isLoading={isSubmitting}
+        disabled={isSubmitting || !isOnline}
+      >
         Laporkan {tahap}
       </Button>
     </form>

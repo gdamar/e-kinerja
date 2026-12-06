@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { ROUTES, ROLE_CODES } from '@/lib/constants';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useOfflineNavigationGuard } from '@/hooks/useOfflineNavigationGuard';
 
 interface SubNavItem {
   icon: typeof Home;
@@ -47,18 +48,28 @@ const navItems: BottomNavItem[] = [
 ];
 
 export function BottomNav() {
-  const { profile } = useAuth();
+  const { profile, taskProfile } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const {
+    canNavigateOffline,
+    showOfflineNavigationWarning,
+    handleOfflineLinkClick,
+  } = useOfflineNavigationGuard();
 
-  const roleName = profile?.role?.nama_role?.toLowerCase() ?? '';
+  const activeProfile = profile ?? taskProfile;
+  const roleName = activeProfile?.role?.nama_role?.toLowerCase() ?? '';
   const canAccessStaffMenu = (
     [ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI] as string[]
   ).includes(roleName);
 
   const handleNavigateSubItem = (path: string) => {
     setOpenMenu(null);
+    if (!canNavigateOffline(path)) {
+      showOfflineNavigationWarning();
+      return;
+    }
     navigate(path);
   };
 
@@ -143,6 +154,7 @@ export function BottomNav() {
             <NavLink
               key={item.path}
               to={item.path}
+              onClick={(e) => handleOfflineLinkClick(e, item.path)}
               className={cn(
                 'flex flex-col items-center justify-center gap-1 transition-colors',
                 isActive ? 'text-primary' : 'text-muted-foreground'

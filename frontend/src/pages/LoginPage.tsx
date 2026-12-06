@@ -37,7 +37,7 @@ export default function LoginPage() {
     const { error: signInError } = await signIn(data.email, data.password);
 
     if (signInError) {
-      setError('Email atau password salah');
+      setError(signInError);
       return;
     }
 

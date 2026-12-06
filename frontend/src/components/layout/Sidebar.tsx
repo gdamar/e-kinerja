@@ -18,6 +18,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { useAuth } from '@/context/AuthContext';
 import { ROUTES, ROLE_CODES } from '@/lib/constants';
+import { useOfflineNavigationGuard } from '@/hooks/useOfflineNavigationGuard';
 
 const navItems: Array<{
   icon: typeof Home;
@@ -38,8 +39,10 @@ export function Sidebar() {
   const [isCollapsed, setIsCollapsed] = useState(() => {
     return localStorage.getItem('sidebar-collapsed') === 'true';
   });
-  const { profile, signOut } = useAuth();
+  const { profile, taskProfile, signOut } = useAuth();
   const location = useLocation();
+  const { handleOfflineLinkClick } = useOfflineNavigationGuard();
+  const activeProfile = profile ?? taskProfile;
 
   const toggleCollapse = () => {
     const newState = !isCollapsed;
@@ -49,9 +52,9 @@ export function Sidebar() {
 
   const filteredNavItems = navItems.filter(item => {
     if (!item.roles) return true;
-    if (!profile?.role) return false;
+    if (!activeProfile?.role) return false;
     // Use nama_role from database (matches constants values: 'petugas', 'operator', 'kepala_sesi')
-    const roleName = profile.role.nama_role?.toLowerCase();
+    const roleName = activeProfile.role.nama_role?.toLowerCase();
     if (!roleName) return false;
     return item.roles.includes(roleName);
   });
@@ -82,6 +85,7 @@ export function Sidebar() {
               <NavLink
                 key={item.path}
                 to={item.path}
+                onClick={(e) => handleOfflineLinkClick(e, item.path)}
                 className={cn(
                   'flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors',
                   isActive
@@ -113,12 +117,12 @@ export function Sidebar() {
           {/* User */}
           <div className={cn('flex items-center gap-3 px-3 py-2', isCollapsed && 'justify-center')}>
             <Avatar size="sm">
-              <AvatarFallback>{profile?.nama_phl?.slice(0, 2).toUpperCase() || 'U'}</AvatarFallback>
+              <AvatarFallback>{activeProfile?.nama_phl?.slice(0, 2).toUpperCase() || 'U'}</AvatarFallback>
             </Avatar>
             {!isCollapsed && (
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{profile?.nama_phl || 'User'}</p>
-                <p className="text-xs text-muted-foreground truncate">{profile?.role?.nama_role || ''}</p>
+                <p className="text-sm font-medium truncate">{activeProfile?.nama_phl || 'User'}</p>
+                <p className="text-xs text-muted-foreground truncate">{activeProfile?.role?.nama_role || ''}</p>
               </div>
             )}
           </div>

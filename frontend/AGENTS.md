@@ -144,3 +144,26 @@ Aplikasi memiliki pembagian hak akses menggunakan `RoleGate` dan konstanta `ROLE
 2. **Cek Responsivitas**: Karena aplikasi digunakan oleh petugas lapangan melalui perangkat seluler, pastikan elemen interaktif (dialog/modal, form, tombol) ramah sentuhan (*touch-friendly*) dan tidak terpotong (*overflow*) pada layar sempit.
 3. **Validasi Mandiri**: Jalankan `bun run typecheck` atau `bun run build` setelah melakukan pengeditan berkas kode TypeScript.
 4. **Catatan Masalah**: Pantau [.agents/todo.md](file:///home/ketszu/Documents/tugasakhir/e-kinerja/frontend/.agents/todo.md) untuk melihat daftar pekerjaan/bug aktif dan perbarui dokumen tersebut jika bug telah terselesaikan.
+
+## 7. Status Progres Proyek (6 Desember 2026)
+
+### Selesai / Sudah Diimplementasikan
+
+- **Bootstrap dan login saat backend tidak tersedia**: aplikasi tetap merender halaman login ketika konfigurasi Supabase kosong atau tidak valid. Kegagalan koneksi saat login ditampilkan dengan pesan yang jelas, terpisah dari kredensial yang salah.
+- **Offline caching tugas Petugas (MVP)**:
+  - Halaman utama dalam mode offline adalah daftar tugas (`/tugas`), bukan dashboard.
+  - Daftar/cache mencakup semua tugas yang ditugaskan kepada Petugas, lintas tanggal. Filter pencarian dan status diterapkan setelah data lengkap dimuat.
+  - Detail/log tersedia offline setelah detail tugas pernah berhasil dimuat online; foto dicache secara lazy setelah berhasil dimuat.
+  - Data disimpan di IndexedDB dan dipisahkan berdasarkan identitas Petugas. Cache tidak kedaluwarsa saat tanggal berganti, tetapi dihapus saat logout/pergantian akun.
+  - Mode offline bersifat baca-saja; pengiriman log tetap membutuhkan koneksi. Navigasi offline dibatasi ke daftar dan detail tugas.
+  - Respons API Supabase tidak dicache secara luas oleh Workbox.
+- **Pembuatan tugas**: RPC `create_tugas_with_petugas` sudah diterapkan pada project Supabase live. Hak eksekusi `anon` dicabut; RPC berjalan sebagai `SECURITY INVOKER`.
+- **Dokumentasi offline**: spesifikasi dan rencana eksekusi tersedia di `public/specs/offline_caching/spec.md` dan `public/specs/offline_caching/plan.md`.
+
+### Validasi dan Pekerjaan Tersisa
+
+- `bunx vite build` berhasil membangun bundle production dan service worker.
+- `bun run typecheck` masih gagal pada error yang sudah ada di `src/components/features/tugas/LocationPicker.tsx` (`whenCreated` dan tipe callback) serta simbol GPS yang tidak dipakai di `src/components/features/tugas/TugasLogForm.tsx`.
+- Pengujian offline langsung pada Chrome Android/PWA belum dikonfirmasi. Pengujian perlu dilakukan memakai build/deployment yang aset aplikasinya sudah tercache; PWA dev bergantung pada Vite server dan bukan target yang andal untuk menguji offline.
+- Daftar tugas perlu dibuka saat online agar seluruh tugas tercache. Detail/log dan foto perlu dimuat online terlebih dahulu agar tersedia saat offline.
+- Isu responsivitas input form log tugas pada layar mobile kecil masih tercatat di `.agents/todo.md`.

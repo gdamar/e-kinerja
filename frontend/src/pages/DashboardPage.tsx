@@ -12,6 +12,9 @@ import { useDashboardStats } from '@/hooks/useDashboardStats';
 import { ROUTES } from '@/lib/constants';
 import { formatDateShort } from '@/lib/utils';
 import { TugasCard } from '@/components/features/tugas';
+import { OfflineStatusNotice } from '@/components/shared/OfflineStatusNotice';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { getJakartaDateKey } from '@/lib/offline-task-cache';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -20,16 +23,18 @@ export default function DashboardPage() {
   const { data: stats, isLoading: isLoadingStats } = useDashboardStats();
 
   const today = useMemo(() => {
-    const now = new Date(Date.now());
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    return getJakartaDateKey();
   }, []);
 
-  const { data: rawTodaysTugas, isLoading: isLoadingTugas } = useTugasList({
+  const {
+    data: taskListResult,
+    isLoading: isLoadingTugas,
+  } = useTugasList({
     tanggal: today,
   });
+  const rawTodaysTugas = taskListResult?.items;
+  const isOnline = useOnlineStatus();
+  const isOffline = !isOnline || taskListResult?.source === 'cache';
 
   const todaysTugas = useMemo(() => {
     if (!rawTodaysTugas) return [];
@@ -165,7 +170,7 @@ export default function DashboardPage() {
             Lihat Semua
           </Button>
         </div>
-
+        {isOffline && <OfflineStatusNotice />}
         {isLoadingTugas ? (
           <div className="space-y-3">
             <Skeleton className="h-24 rounded-lg" />

@@ -28,6 +28,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { RoleGate } from '@/components/shared/RoleGate';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -37,6 +45,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { ROLE_CODES, ROUTES } from '@/lib/constants';
+import { formatDate } from '@/lib/utils';
 import type { JenisLaporan, StatusLaporan } from '@/types';
 
 export default function LaporanPage() {
@@ -182,36 +191,38 @@ export default function LaporanPage() {
           ) : (
             <TooltipProvider>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b text-left text-muted-foreground">
-                      <th className="py-2.5 pr-4 font-medium">Jenis</th>
-                      <th className="py-2.5 pr-4 font-medium">Tanggal / Periode</th>
-                      <th className="py-2.5 pr-4 font-medium">Operator</th>
-                      <th className="py-2.5 pr-4 text-center font-medium">Item</th>
-                      <th className="py-2.5 pr-4 text-center font-medium">Status</th>
-                      <th className="py-2.5 text-center font-medium">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
+                <Table className="w-full text-sm">
+                  <TableHeader>
+                    <TableRow className="border-b text-left text-muted-foreground">
+                      <TableHead className="py-2.5 pr-4 font-medium">Jenis</TableHead>
+                      <TableHead className="py-2.5 pr-4 font-medium">Tanggal / Periode</TableHead>
+                      <TableHead className="py-2.5 pr-4 font-medium">Operator</TableHead>
+                      <TableHead className="py-2.5 pr-4 text-center font-medium">Item</TableHead>
+                      <TableHead className="py-2.5 pr-4 text-center font-medium">Status</TableHead>
+                      <TableHead className="py-2.5 text-center font-medium">Aksi</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="divide-y">
                     {laporanList.map((item) => {
                       const itemCount = item.laporan_item?.[0]?.count ?? 0;
                       return (
-                        <tr key={item.id} className="hover:bg-muted/40">
-                          <td className="py-3 pr-4 font-medium capitalize">
+                        <TableRow key={item.id} className="hover:bg-muted/40">
+                          <TableCell className="py-3 pr-4 font-medium capitalize">
                             {item.jenis_laporan === 'trimester'
                               ? '3 Bulanan'
                               : 'Harian'}
-                          </td>
-                          <td className="py-3 pr-4">
-                            {item.tanggal_laporan}
-                            {item.periode_akhir ? ` s/d ${item.periode_akhir}` : ''}
-                          </td>
-                          <td className="py-3 pr-4">
+                          </TableCell>
+                          <TableCell className="py-3 pr-4">
+                            {formatDate(item.tanggal_laporan)}
+                            {item.periode_akhir
+                              ? ` s/d ${formatDate(item.periode_akhir)}`
+                              : ''}
+                          </TableCell>
+                          <TableCell className="py-3 pr-4">
                             {item.operator?.nama_phl || '-'}
-                          </td>
-                          <td className="py-3 pr-4 text-center">{itemCount}</td>
-                          <td className="py-3 pr-4 text-center">
+                          </TableCell>
+                          <TableCell className="py-3 pr-4 text-center">{itemCount}</TableCell>
+                          <TableCell className="py-3 pr-4 text-center">
                             <Badge
                               variant={
                                 item.status === 'disetujui'
@@ -223,8 +234,8 @@ export default function LaporanPage() {
                                 ? 'Disetujui'
                                 : 'Menunggu'}
                             </Badge>
-                          </td>
-                          <td className="py-3">
+                          </TableCell>
+                          <TableCell className="py-3">
                             <div className="flex items-center justify-center gap-1">
                               <Tooltip>
                                 <TooltipTrigger asChild>
@@ -263,12 +274,12 @@ export default function LaporanPage() {
                                 </RoleGate>
                               )}
                             </div>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </TooltipProvider>
           )}

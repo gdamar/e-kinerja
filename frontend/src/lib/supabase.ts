@@ -1,19 +1,23 @@
 import { createClient } from '@supabase/supabase-js';
+import { getSupabaseConfiguration } from '@/lib/supabase-config';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const configuration = getSupabaseConfiguration();
 
-if (!supabaseUrl || !supabasePublishableKey) {
-  throw new Error('Missing Supabase environment variables. Please check your .env file.');
+if (configuration.status !== 'ready') {
+  throw new Error('Supabase configuration is missing or invalid.');
 }
 
-export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
+export const supabase = createClient(
+  configuration.url,
+  configuration.publishableKey,
+  {
   auth: {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true,
   },
-});
+  }
+);
 
 // Storage bucket names (must match migration 00006_create_storage.sql)
 export const STORAGE_BUCKETS = {

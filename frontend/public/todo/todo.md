@@ -4,7 +4,7 @@
 
 - Create Tugas
   - [x] Punya fitur untuk ngepick lokasi dari maps langsung atau cari dari field alamat
-  - [-] Hold request create tugas jika salah satu request(database atau storage) gagal
+  - [x] Hold request create tugas jika salah satu request(database atau storage) gagal(temp resolved)
 
 - List tugas
   - [x] Overflow scrolling
