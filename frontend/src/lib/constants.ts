@@ -42,9 +42,9 @@ export const STATUS_TUGAS = {
 } as const;
 
 export const TAHAPAN_TUGAS = {
-  BEFORE: 'Before',
-  ONGOING: 'Ongoing',
-  FINISHED: 'Finished',
+  BEFORE: 'Sebelum pengerjaan',
+  ONGOING: 'Dalam pengerjaan',
+  FINISHED: 'Setelah pengerjaan',
 } as const;
 
 export const JENIS_CUTI = {
@@ -75,7 +75,7 @@ export const MAX_FOTO_PER_LOG = 3;
 export const MIN_FOTO_PER_LOG = 1;
 export const MAX_FOTO_SIZE_MB = 1;
 
-export const TAHAPAN_ORDER = ['Before', 'Ongoing', 'Finished'] as const;
+export const TAHAPAN_ORDER = ['Sebelum pengerjaan', 'Dalam pengerjaan', 'Setelah pengerjaan'] as const;
 
 export const BULAN_OPTIONS = [
   { value: '1', label: 'Januari' },

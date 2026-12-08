@@ -83,12 +83,12 @@ export default function TugasDetailPage() {
   // Determine next stage and if can report
   const completedStages = relevantLogs.map((l) => l.tahapan);
   const nextStage: TahapanTugas | null =
-    !completedStages.includes('Before')
-      ? 'Before'
-      : !completedStages.includes('Ongoing')
-      ? 'Ongoing'
-      : !completedStages.includes('Finished')
-      ? 'Finished'
+    !completedStages.includes('Sebelum pengerjaan')
+      ? 'Sebelum pengerjaan'
+      : !completedStages.includes('Dalam pengerjaan')
+      ? 'Dalam pengerjaan'
+      : !completedStages.includes('Setelah pengerjaan')
+      ? 'Setelah pengerjaan'
       : null;
 
   const isToday = isTaskForToday(tugas.tanggal_tugas);

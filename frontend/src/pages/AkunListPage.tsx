@@ -415,7 +415,11 @@ export default function AkunListPage() {
                               : 'success'
                         }
                       >
-                        {user.profile?.role?.nama_role || '-'}
+                        {user.profile?.role?.nama_role?.toLowerCase() === 'petugas' ? 'Petugas'
+                         : user.profile?.role?.nama_role?.toLowerCase() === 'operator' ? 'Operator'
+                         : user.profile?.role?.nama_role?.toLowerCase() === 'kepala_sesi' ? 'Kepala Seksi' 
+                         : '-'
+                        || '-'}
                       </Badge>
                     </div>
                     <div className="col-span-2">

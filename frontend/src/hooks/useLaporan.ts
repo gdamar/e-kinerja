@@ -19,7 +19,7 @@ export interface TugasKandidatItem extends TugasHeader {
   tugas_log?: Array<{
     id: string;
     id_petugas?: string;
-    tahapan: 'Before' | 'Ongoing' | 'Finished';
+    tahapan: 'Sebelum pengerjaan' | 'Dalam pengerjaan' | 'Setelah pengerjaan';
     deskripsi: string;
     url_foto: string[];
     created_at: string;

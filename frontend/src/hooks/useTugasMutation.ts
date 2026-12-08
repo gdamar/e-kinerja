@@ -265,7 +265,7 @@ export function useSubmitTugasLog() {
       }
 
       // 3. Update individual status on tugas_petugas
-      const newStatus = data.tahapan === 'Finished' ? 'Selesai' : 'Proses';
+      const newStatus = data.tahapan === 'Setelah pengerjaan' ? 'Selesai' : 'Proses';
       if (petugasId) {
         await supabase
           .from('tugas_petugas')

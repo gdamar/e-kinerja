@@ -107,7 +107,7 @@ export default function LaporanNewPage() {
     }
 
     const finishedLogs = (tugas.tugas_log ?? []).filter(
-      (l) => l.tahapan === 'Finished'
+      (l) => l.tahapan === 'Setelah pengerjaan'
     );
     const defaultFotos = finishedLogs
       .flatMap((l) => l.url_foto ?? [])

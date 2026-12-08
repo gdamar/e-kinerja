@@ -67,11 +67,10 @@ export function AppLayout() {
             {profileLoadError ? (
               <>
                 <h2 className="text-lg font-semibold mb-2">
-                  Layanan backend tidak tersedia
+                  Tidak dapat menjangkau server
                 </h2>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Profil belum dapat dimuat dari Supabase. Periksa koneksi dan
-                  konfigurasi project, lalu coba lagi.
+                  Profil belum dapat dimuat dari server. Periksa koneksi lalu coba lagi.
                 </p>
                 <Button
                   isLoading={isRetryingProfile}

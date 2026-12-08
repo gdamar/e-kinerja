@@ -1,7 +1,7 @@
 // Database types matching Supabase schema
 
 export type JenisKelamin = 'L' | 'P';
-export type TahapanTugas = 'Before' | 'Ongoing' | 'Finished';
+export type TahapanTugas = 'Sebelum pengerjaan' | 'Dalam pengerjaan' | 'Setelah pengerjaan';
 export type StatusTugas = 'Menunggu' | 'Proses' | 'Selesai';
 export type JenisCuti = 'Tahunan' | 'Sakit' | 'Alasan Penting';
 export type StatusApproval = 'Menunggu' | 'Disetujui' | 'Ditangguhkan' | 'Tidak Disetujui';
