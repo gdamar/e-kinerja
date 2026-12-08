@@ -130,7 +130,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   tableHeader: {
-    backgroundColor: '#f3f4f6',
     fontWeight: 'bold',
   },
   cell: {

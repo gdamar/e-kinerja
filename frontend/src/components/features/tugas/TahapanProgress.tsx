@@ -8,9 +8,9 @@ interface TahapanProgressProps {
 }
 
 const stages: { key: TahapanTugas; label: string }[] = [
-  { key: 'Before', label: 'Before' },
-  { key: 'Ongoing', label: 'Ongoing' },
-  { key: 'Finished', label: 'Finished' },
+  { key: 'Sebelum pengerjaan', label: 'Sebelum pengerjaan' },
+  { key: 'Dalam pengerjaan', label: 'Dalam pengerjaan' },
+  { key: 'Setelah pengerjaan', label: 'Setelah pengerjaan' },
 ];
 
 export function TahapanProgress({ completedTahapan }: TahapanProgressProps) {

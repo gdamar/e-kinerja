@@ -38,7 +38,7 @@ export function TugasLaporanItemCard({
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
   const finishedLogs = (tugas.tugas_log ?? []).filter(
-    (log) => log.tahapan === 'Finished'
+    (log) => log.tahapan === 'Setelah pengerjaan'
   );
 
   const petugasNames = (tugas.tugas_petugas ?? [])
