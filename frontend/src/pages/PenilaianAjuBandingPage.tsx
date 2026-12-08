@@ -163,19 +163,19 @@ export default function PenilaianAjuBandingPage() {
         <CardContent>
           <div className="grid grid-cols-3 gap-3 text-center">
             <div className="p-3 rounded-lg border bg-muted/20">
-              <p className="text-xs text-muted-foreground font-medium">Disiplin (40%)</p>
+              <p className="text-xs text-foreground font-medium">Disiplin (40%)</p>
               <p className="text-lg font-bold mt-1 text-primary">
                 {penilaian.skor_displin_kehadiran}
               </p>
             </div>
             <div className="p-3 rounded-lg border bg-muted/20">
-              <p className="text-xs text-muted-foreground font-medium">Tanggung Jawab (35%)</p>
+              <p className="text-xs text-foreground font-medium">Tanggung Jawab (35%)</p>
               <p className="text-lg font-bold mt-1 text-primary">
                 {penilaian.skor_tanggung_jawab}
               </p>
             </div>
             <div className="p-3 rounded-lg border bg-muted/20">
-              <p className="text-xs text-muted-foreground font-medium">Kepatuhan (25%)</p>
+              <p className="text-xs text-foreground font-medium">Kepatuhan (25%)</p>
               <p className="text-lg font-bold mt-1 text-primary">
                 {penilaian.skor_kepatuhan}
               </p>
@@ -231,7 +231,7 @@ export default function PenilaianAjuBandingPage() {
                       <div className="flex items-center gap-2 truncate">
                         <FileText className="h-5 w-5 text-primary shrink-0" />
                         <span className="text-xs truncate">{lampiran.name}</span>
-                        <span className="text-[10px] text-muted-foreground shrink-0">
+                        <span className="text-[10px] text-foreground shrink-0">
                           ({(lampiran.size / 1024 / 1024).toFixed(2)} MB)
                         </span>
                       </div>
@@ -251,7 +251,7 @@ export default function PenilaianAjuBandingPage() {
                       <p className="text-xs font-medium text-foreground">
                         Klik untuk upload foto bukti atau dokumen PDF
                       </p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-[11px] text-foreground">
                         Mendukung format JPG, PNG, PDF (Maks. 10MB)
                       </p>
                       <input

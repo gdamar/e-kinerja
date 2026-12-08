@@ -73,7 +73,7 @@ export function LaporanMapPlaceholder({ height = '200px' }: { height?: string })
       className="rounded-lg overflow-hidden border bg-muted flex items-center justify-center"
       style={{ height }}
     >
-      <div className="text-center text-muted-foreground">
+      <div className="text-center text-foreground">
         <MapPin className="h-8 w-8 mx-auto mb-2" />
         <p className="text-sm">Peta lokasi tugas</p>
       </div>

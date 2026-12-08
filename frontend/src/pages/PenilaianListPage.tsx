@@ -293,7 +293,7 @@ export default function PenilaianListPage() {
             {/* Active Filters Summary */}
             {hasActiveFilters && (
               <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t">
-                <span className="text-sm text-muted-foreground">
+                <span className="text-sm text-foreground">
                   Filter aktif:
                 </span>
                 {filters.bulan && (
@@ -536,7 +536,7 @@ function StatCard({
   return (
     <Card>
       <CardContent className="p-4">
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="text-sm text-foreground">{label}</p>
         <p className="text-2xl font-bold">{value}</p>
       </CardContent>
     </Card>

@@ -245,17 +245,17 @@ export function LocationPicker({
                 {latitude?.toFixed(6)}, {longitude?.toFixed(6)}
               </p>
               {accuracy !== undefined && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-foreground">
                   Akurasi: ±{accuracy.toFixed(0)}m
                 </p>
               )}
               {geocoding && (
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-xs text-foreground mt-1">
                   Mendapatkan alamat...
                 </p>
               )}
               {address && (
-                <p className="sm:max-w-[400px]:w-[400px] text-xs text-muted-foreground mt-1 truncate" title={address}>
+                <p className="sm:max-w-[400px]:w-[400px] text-xs text-foreground mt-1 truncate" title={address}>
                   {address}
                 </p>
               )}
@@ -268,7 +268,7 @@ export function LocationPicker({
                   <span className="text-sm">{error}</span>
                 </div>
               ) : (
-                <span className="text-sm text-muted-foreground">
+                <span className="text-sm text-foreground">
                   {loading ? 'Mendapatkan lokasi...' : 'Lokasi belum tersedia'}
                 </span>
               )}
@@ -356,7 +356,7 @@ export function LocationPicker({
       {/* Placeholder when no map but has location */}
       {showMap && !hasLocation && !error && !loading && (
         <div className="rounded-lg border bg-muted/50 h-[100px] flex items-center justify-center">
-          <div className="text-center text-muted-foreground">
+          <div className="text-center text-foreground">
             <Map className="h-6 w-6 mx-auto mb-1" />
             <p className="text-xs">Dapatkan lokasi untuk melihat peta</p>
           </div>
@@ -364,7 +364,7 @@ export function LocationPicker({
       )}
 
       {!readOnly && !hasLocation && !error && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-foreground">
           Tekan tombol refresh untuk mendapatkan lokasi GPS Anda
         </p>
       )}

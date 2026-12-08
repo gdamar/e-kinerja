@@ -18,7 +18,7 @@ function StartupError({
         role="alert"
       >
         <h1 className="mb-2 text-xl font-semibold">{title}</h1>
-        <p className="text-sm text-muted-foreground">{message}</p>
+        <p className="text-sm text-foreground">{message}</p>
         {showRetry && (
           <button
             type="button"

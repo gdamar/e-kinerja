@@ -14,7 +14,7 @@ import {
 } from '@/hooks/useLaporan';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/useToast';
-import { normalizeFotoUrls } from '@/lib/laporan-pdf';
+import { normalizeFotoUrls } from '@/lib/templates/laporan/TemplateLaporan';
 import { ROLE_CODES, ROUTES } from '@/lib/constants';
 import { formatDate } from '@/lib/utils';
 import {
@@ -138,11 +138,11 @@ export default function LaporanDetailPage() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
           <div>
-            <span className="text-muted-foreground">Kelurahan:</span>
+            <span className="text-foreground">Kelurahan:</span>
             <p className="font-medium">{laporan.kelurahan}</p>
           </div>
           <div>
-            <span className="text-muted-foreground">Tanggal / Periode:</span>
+            <span className="text-foreground">Tanggal / Periode:</span>
             <p className="font-medium">
               {formatDate(laporan.tanggal_laporan)}
               {laporan.periode_akhir
@@ -151,12 +151,12 @@ export default function LaporanDetailPage() {
             </p>
           </div>
           <div>
-            <span className="text-muted-foreground">Ketua Kelompok (Operator):</span>
+            <span className="text-foreground">Ketua Kelompok (Operator):</span>
             <p className="font-medium">{laporan.operator?.nama_phl || '-'}</p>
           </div>
           {laporan.status === 'disetujui' && (
             <div>
-              <span className="text-muted-foreground">
+              <span className="text-foreground">
                 Koordinator Lapangan (Kepala Seksi):
               </span>
               <p className="font-medium">
@@ -199,7 +199,7 @@ export default function LaporanDetailPage() {
                       </TableCell>
                       <TableCell className="py-3 pr-3 align-top">
                         {fotos.length === 0 ? (
-                          <span className="text-muted-foreground">-</span>
+                          <span className="text-foreground">-</span>
                         ) : (
                           <div className="flex gap-1.5">
                             {fotos.slice(0, 2).map((url, idx) => (

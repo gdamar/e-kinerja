@@ -194,7 +194,7 @@ export function MonthRangePicker({ value, onChange }: MonthRangePickerProps) {
           {WEEKDAYS.map((day) => (
             <span
               key={day}
-              className="flex h-9 w-9 items-center justify-center text-xs font-medium text-muted-foreground"
+              className="flex h-9 w-9 items-center justify-center text-xs font-medium text-foreground"
             >
               {day}
             </span>

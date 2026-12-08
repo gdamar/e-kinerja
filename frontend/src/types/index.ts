@@ -73,6 +73,7 @@ export interface Cuti {
   lampiran_url: string | null;
   status_approval: StatusApproval;
   approved_by: string | null;
+  catatan_operator: string | null;
   created_at: string;
   updated_at: string;
   petugas?: MasterPetugas;

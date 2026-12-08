@@ -48,7 +48,7 @@ export function PenilaianDetailModal({
                 <p className="font-semibold text-base">
                   {penilaian.petugas?.nama_phl || 'Petugas'}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-foreground">
                   NIK: {penilaian.petugas?.nik || '-'} • Periode:{' '}
                   {getMonthName(penilaian.periode_bulan)} {penilaian.periode_tahun}
                 </p>
@@ -69,19 +69,19 @@ export function PenilaianDetailModal({
 
             <div className="grid grid-cols-3 gap-2 pt-2 border-t text-center text-xs">
               <div className="p-2 rounded bg-background border">
-                <p className="text-muted-foreground text-[11px]">Disiplin (40%)</p>
+                <p className="text-foreground text-[11px]">Disiplin (40%)</p>
                 <p className="font-bold text-sm mt-0.5">
                   {penilaian.skor_displin_kehadiran}
                 </p>
               </div>
               <div className="p-2 rounded bg-background border">
-                <p className="text-muted-foreground text-[11px]">Tanggung Jawab (35%)</p>
+                <p className="text-foreground text-[11px]">Tanggung Jawab (35%)</p>
                 <p className="font-bold text-sm mt-0.5">
                   {penilaian.skor_tanggung_jawab}
                 </p>
               </div>
               <div className="p-2 rounded bg-background border">
-                <p className="text-muted-foreground text-[11px]">Kepatuhan (25%)</p>
+                <p className="text-foreground text-[11px]">Kepatuhan (25%)</p>
                 <p className="font-bold text-sm mt-0.5">
                   {penilaian.skor_kepatuhan}
                 </p>
@@ -90,7 +90,7 @@ export function PenilaianDetailModal({
 
             {penilaian.catatan && (
               <div className="text-xs pt-1">
-                <span className="text-muted-foreground font-medium">Catatan Evaluasi:</span>
+                <span className="text-foreground font-medium">Catatan Evaluasi:</span>
                 <p className="mt-0.5 text-foreground italic">"{penilaian.catatan}"</p>
               </div>
             )}
@@ -98,17 +98,17 @@ export function PenilaianDetailModal({
 
           {/* Riwayat Banding */}
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider flex items-center gap-1.5">
               <History className="h-3.5 w-3.5" />
               Riwayat Pengajuan Banding
             </h4>
 
             {isLoading ? (
-              <p className="text-xs text-muted-foreground py-3 text-center">
+              <p className="text-xs text-foreground py-3 text-center">
                 Memuat riwayat...
               </p>
             ) : !bandingHistory || bandingHistory.length === 0 ? (
-              <div className="p-4 rounded-lg border text-center text-xs text-muted-foreground bg-muted/10">
+              <div className="p-4 rounded-lg border text-center text-xs text-foreground bg-muted/10">
                 Belum ada pengajuan banding untuk penilaian ini.
               </div>
             ) : (
@@ -129,13 +129,13 @@ export function PenilaianDetailModal({
                         )}
                         <span className="font-semibold">{b.status}</span>
                       </div>
-                      <span className="text-muted-foreground text-[11px]">
+                      <span className="text-foreground text-[11px]">
                         {formatDateTime(b.created_at)}
                       </span>
                     </div>
 
                     <div className="space-y-1">
-                      <p className="text-muted-foreground font-medium">Catatan Petugas:</p>
+                      <p className="text-foreground font-medium">Catatan Petugas:</p>
                       <p className="text-foreground leading-relaxed whitespace-pre-wrap">
                         {b.catatan_petugas}
                       </p>
@@ -146,7 +146,7 @@ export function PenilaianDetailModal({
                         <p className="text-[11px] font-semibold text-foreground">
                           Catatan Operator:
                         </p>
-                        <p className="text-muted-foreground leading-relaxed">
+                        <p className="text-foreground leading-relaxed">
                           {b.catatan_operator}
                         </p>
                       </div>

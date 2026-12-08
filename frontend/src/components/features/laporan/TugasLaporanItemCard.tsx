@@ -95,7 +95,7 @@ export function TugasLaporanItemCard({
   const renderDetailEditor = () => (
     <div className="space-y-4">
       {isHarian && (
-        <div className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground space-y-1">
+        <div className="rounded-md border bg-muted/40 p-3 text-xs text-foreground space-y-1">
           <div>
             <span className="font-medium text-foreground">Sumber Info:</span>{' '}
             {tugas.sumber_informasi || '-'}
@@ -146,7 +146,7 @@ export function TugasLaporanItemCard({
                     className="h-24 w-full object-cover"
                   />
                   <div className="flex items-center justify-between bg-background/95 px-2 py-1 text-[11px]">
-                    <span className="truncate text-muted-foreground">
+                    <span className="truncate text-foreground">
                       {foto.petugasName} · {foto.createdAt}
                     </span>
                     {isSelected && (
@@ -227,7 +227,7 @@ export function TugasLaporanItemCard({
               />
               <div className="space-y-1">
                 <div className="font-medium text-foreground">{tugas.judul_tugas}</div>
-                <div className="text-xs text-muted-foreground">
+                <div className="text-xs text-foreground">
                   {tugas.alamat}
                   {petugasNames ? ` · Petugas: ${petugasNames}` : ''}
                 </div>

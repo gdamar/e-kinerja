@@ -375,7 +375,7 @@ export default function AkunListPage() {
       ) : (
         <div className="space-y-4">
           {/* Table Header */}
-          <div className="hidden md:grid grid-cols-12 gap-4 px-4 text-sm font-medium text-muted-foreground">
+          <div className="hidden md:grid grid-cols-12 gap-4 px-4 text-sm font-medium text-foreground">
             <div className="col-span-3">Email</div>
             <div className="col-span-2">Petugas</div>
             <div className="col-span-2">Role</div>
@@ -391,19 +391,19 @@ export default function AkunListPage() {
                 <CardContent className="p-4">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                     <div className="col-span-3">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Email:{' '}
                       </span>
                       <span className="font-medium">{user.email}</span>
                     </div>
                     <div className="col-span-2">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Petugas:{' '}
                       </span>
                       {user.profile?.nama_phl || '-'}
                     </div>
                     <div className="col-span-2">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Role:{' '}
                       </span>
                       <Badge
@@ -423,7 +423,7 @@ export default function AkunListPage() {
                       </Badge>
                     </div>
                     <div className="col-span-2">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Login:{' '}
                       </span>
                       {user.last_sign_in_at
@@ -431,7 +431,7 @@ export default function AkunListPage() {
                         : 'Belum pernah'}
                     </div>
                     <div className="col-span-1">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Status:{' '}
                       </span>
                       <Badge variant={user.banned ? 'error' : 'success'}>
@@ -529,7 +529,7 @@ function StatCard({
   return (
     <Card>
       <CardContent className="p-4">
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="text-sm text-foreground">{label}</p>
         <p className="text-2xl font-bold">{value}</p>
       </CardContent>
     </Card>

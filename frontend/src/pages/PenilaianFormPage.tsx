@@ -351,7 +351,7 @@ export default function PenilaianFormPage() {
                 </span>
               </div>
               <Progress value={total} className="h-3" />
-              <p className="text-xs text-muted-foreground text-right">
+              <p className="text-xs text-foreground text-right">
                 ({(skor1 + skor2 + skor3).toFixed(0)} / 3)
               </p>
             </div>

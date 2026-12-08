@@ -117,7 +117,7 @@ export default function PenilaianBandingPage() {
                           <TableCell className="font-medium whitespace-nowrap">
                             <div>
                               <p>{p?.petugas?.nama_phl || '-'}</p>
-                              <p className="text-xs text-muted-foreground">{p?.petugas?.nik}</p>
+                              <p className="text-xs text-foreground">{p?.petugas?.nik}</p>
                             </div>
                           </TableCell>
                           <TableCell className="whitespace-nowrap text-xs">
@@ -138,7 +138,7 @@ export default function PenilaianBandingPage() {
                             </Badge>
                           </TableCell>
                           <TableCell className="max-w-[220px]">
-                            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed" title={item.catatan_petugas}>
+                            <p className="text-xs text-foreground line-clamp-2 leading-relaxed" title={item.catatan_petugas}>
                               {item.catatan_petugas}
                             </p>
                           </TableCell>
@@ -162,7 +162,7 @@ export default function PenilaianBandingPage() {
                                 </TooltipContent>
                               </Tooltip>
                             ) : (
-                              <span className="text-xs text-muted-foreground italic">-</span>
+                              <span className="text-xs text-foreground italic">-</span>
                             )}
                           </TableCell>
                           <TableCell className="whitespace-nowrap text-xs text-muted-foreground">

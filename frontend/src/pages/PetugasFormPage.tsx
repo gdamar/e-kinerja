@@ -355,7 +355,7 @@ export default function PetugasFormPage() {
                 />
                 <span>Petugas aktif</span>
               </Label>
-              <p className="text-xs text-muted-foreground pl-6">
+              <p className="text-xs text-foreground pl-6">
                 Nonaktifkan petugas untuk menonaktifkan akses login
               </p>
             </div>

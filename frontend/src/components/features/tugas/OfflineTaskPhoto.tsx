@@ -81,7 +81,7 @@ export function OfflineTaskPhoto({
   if (isUnavailable) {
     return (
       <div
-        className={`${className} flex items-center justify-center bg-muted text-center text-xs text-muted-foreground`}
+        className={`${className} flex items-center justify-center bg-muted text-center text-xs text-foreground`}
         role="img"
         aria-label={`${alt} tidak tersedia offline`}
       >

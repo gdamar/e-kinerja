@@ -7,7 +7,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { generateLaporanPdfBlob } from '@/lib/laporan-pdf';
+import { generateLaporanPdfBlob } from '@/lib/templates/laporan/TemplateLaporan';
 import { useToast } from '@/hooks/useToast';
 import type { LaporanHeader, LaporanTemplateConfig } from '@/types';
 
@@ -94,7 +94,7 @@ export function LaporanPdfPreviewModal({
 
         <div className="relative flex-1 overflow-hidden rounded-md border bg-muted/30">
           {isGenerating ? (
-            <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-foreground">
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
               <span>Menyiapkan pratinjau PDF...</span>
             </div>
@@ -105,7 +105,7 @@ export function LaporanPdfPreviewModal({
               className="h-full w-full border-0"
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+            <div className="flex h-full items-center justify-center text-sm text-foreground">
               Tidak ada data laporan untuk ditampilkan.
             </div>
           )}

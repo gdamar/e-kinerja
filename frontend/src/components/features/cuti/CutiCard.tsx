@@ -19,7 +19,7 @@ export function CutiCard({ cuti, showPetugas = false, showStatus = false, onAppr
 
   return (
     <Card
-      className={cn('transition-colors', onClick && 'cursor-pointer hover:bg-muted/50')}
+      className={cn('transition-colors', onClick && 'cursor-pointer hover:border-primary/50')}
       onClick={onClick}
     >
       <CardContent className="p-4 space-y-3">
@@ -35,34 +35,36 @@ export function CutiCard({ cuti, showPetugas = false, showStatus = false, onAppr
               <p className="text-sm font-medium mt-2">{cuti.petugas.nama_phl}</p>
             )}
             {showStatus && cuti.petugas && (
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-xs text-foreground mt-1">
                 {cuti.petugas.nama_phl}
               </p>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2 text-sm text-foreground">
           <Calendar className="h-4 w-4 shrink-0" />
           <span>
             {formatDate(cuti.tgl_mulai)} - {formatDate(cuti.tgl_selesai)}
           </span>
-          <span className="text-xs bg-muted px-2 py-0.5 rounded-full">
-            {duration} hari
-          </span>
+              <Badge variant="outline" className="text-primary">{duration} hari</Badge>
         </div>
 
         {cuti.alasan && (
           <div className="flex items-start gap-2">
             <FileText className="h-4 w-4 shrink-0 text-muted-foreground mt-0.5" />
-            <p className="text-sm text-muted-foreground line-clamp-2">{cuti.alasan}</p>
+            <p className="text-sm text-foreground line-clamp-2">{cuti.alasan}</p>
           </div>
         )}
 
         {onApprove && onReject && cuti.status_approval === 'Menunggu' && (
           <div className="flex gap-2 pt-2 border-t">
             <button
-              onClick={() => onApprove(cuti.id)}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onApprove(cuti.id);
+              }}
               disabled={isApproving}
               className={cn(
                 'flex-1 py-2 px-3 rounded-md text-sm font-medium transition-colors',
@@ -73,7 +75,11 @@ export function CutiCard({ cuti, showPetugas = false, showStatus = false, onAppr
               {isApproving ? 'Memproses...' : 'Setujui'}
             </button>
             <button
-              onClick={() => onReject(cuti.id)}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onReject(cuti.id);
+              }}
               disabled={isApproving}
               className={cn(
                 'flex-1 py-2 px-3 rounded-md text-sm font-medium transition-colors',

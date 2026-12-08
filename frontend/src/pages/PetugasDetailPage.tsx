@@ -44,7 +44,7 @@ export default function PetugasDetailPage() {
         </Button>
         <Card>
           <CardContent className="p-8 text-center">
-            <p className="text-muted-foreground">Petugas tidak ditemukan</p>
+            <p className="text-foreground">Petugas tidak ditemukan</p>
           </CardContent>
         </Card>
       </div>
@@ -61,7 +61,7 @@ export default function PetugasDetailPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold">{petugas.nama_phl}</h1>
-          <p className="text-muted-foreground">NIK: {petugas.nik}</p>
+          <p className="text-foreground">NIK: {petugas.nik}</p>
         </div>
         <Button onClick={() => navigate(`${ROUTES.PETUGAS}/${id}`)}>
           <Edit className="h-4 w-4 mr-2" />
@@ -146,7 +146,7 @@ export default function PetugasDetailPage() {
         </CardHeader>
         <CardContent>
           {petugasTugas.length === 0 ? (
-            <p className="text-muted-foreground text-center py-4">
+            <p className="text-foreground text-center py-4">
               Belum ada tugas yang dikerjakan
             </p>
           ) : (
@@ -158,7 +158,7 @@ export default function PetugasDetailPage() {
                 >
                   <div>
                     <p className="font-medium">{tugas.judul_tugas}</p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-foreground">
                       {formatDate(tugas.tanggal_tugas)} -{' '}
                       <Badge
                         variant={
@@ -201,10 +201,10 @@ function InfoRow({ icon, label, value }: InfoRowProps) {
   return (
     <div className="flex items-start gap-3">
       {icon && (
-        <div className="text-muted-foreground mt-0.5">{icon}</div>
+        <div className="text-foreground mt-0.5">{icon}</div>
       )}
       <div>
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="text-sm text-foreground">{label}</p>
         <div className="font-medium">{value}</div>
       </div>
     </div>

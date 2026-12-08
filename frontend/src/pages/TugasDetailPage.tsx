@@ -58,7 +58,7 @@ export default function TugasDetailPage() {
         </Button>
         <Card className="mt-4">
           <CardContent className="p-6 text-center">
-            <p className="text-muted-foreground">
+            <p className="text-foreground">
               {error instanceof OfflineTaskDataUnavailableError
                 ? 'Detail tugas ini belum tersimpan untuk akses offline. Buka detailnya saat online terlebih dahulu.'
                 : 'Gagal memuat detail tugas. Periksa koneksi atau layanan backend, lalu coba lagi.'}
@@ -109,7 +109,7 @@ export default function TugasDetailPage() {
         <CardContent className="p-4 space-y-4">
           <div>
             <h1 className="text-xl font-semibold">{tugas.judul_tugas}</h1>
-            <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 mt-2 text-sm text-foreground">
               <MapPin className="h-4 w-4" />
               <span>{tugas.alamat}</span>
             </div>
@@ -120,18 +120,18 @@ export default function TugasDetailPage() {
           <div className="space-y-3 text-sm">
             <div className="flex flex-wrap items-center gap-4">
               <div>
-                <span className="text-muted-foreground">Tanggal: </span>
+                <span className="text-foreground">Tanggal: </span>
                 <span className="font-medium">{formatDate(tugas.tanggal_tugas)}</span>
               </div>
               <div>
-                <span className="text-muted-foreground">Status Keseluruhan: </span>
+                <span className="text-foreground">Status Keseluruhan: </span>
                 <Badge variant={statusToVariant(tugas.status_tugas)}>{tugas.status_tugas}</Badge>
               </div>
             </div>
 
             {/* Tim Petugas & Individual Status */}
             <div>
-              <p className="text-muted-foreground mb-1">Anggota Tim Petugas:</p>
+              <p className="text-foreground mb-1">Anggota Tim Petugas:</p>
               <div className="flex flex-wrap gap-2">
                 {tugas.allPetugas && tugas.allPetugas.length > 0 ? (
                   tugas.allPetugas.map((petugas) => (
@@ -147,7 +147,7 @@ export default function TugasDetailPage() {
                     </div>
                   ))
                 ) : (
-                  <span className="text-muted-foreground">-</span>
+                  <span className="text-foreground">-</span>
                 )}
               </div>
             </div>
@@ -244,7 +244,7 @@ export default function TugasDetailPage() {
                     <div>
                       <CardTitle className="text-base">{log.tahapan}</CardTitle>
                       {log.petugas && (
-                        <p className="text-xs text-muted-foreground mt-0.5">
+                        <p className="text-xs text-foreground mt-0.5">
                           Oleh: {log.petugas.nama_phl} {profile?.id === log.petugas.id ? '(Anda)' : ''}
                         </p>
                       )}
@@ -285,7 +285,7 @@ export default function TugasDetailPage() {
                   )}
 
                   {/* Location */}
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-4 text-xs text-foreground">
                     <span className="flex items-center gap-1">
                       <MapPin className="h-3 w-3" />
                       {log.latitude.toFixed(6)}, {log.longitude.toFixed(6)}

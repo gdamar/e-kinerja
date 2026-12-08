@@ -123,7 +123,7 @@ export function ModalApproveBanding({
             </div>
             <div>
               <span className="font-semibold text-foreground">Catatan Petugas:</span>
-              <p className="mt-0.5 text-muted-foreground whitespace-pre-wrap">
+              <p className="mt-0.5 text-foreground whitespace-pre-wrap">
                 {banding?.catatan_petugas}
               </p>
             </div>
@@ -149,20 +149,20 @@ export function ModalApproveBanding({
 
           {/* Nilai Awal (Disabled) */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <Label className="text-xs font-semibold text-foreground uppercase tracking-wider">
               Skor Awal Sebelum Banding
             </Label>
             <div className="grid grid-cols-3 gap-2">
               <div className="p-2 border rounded-md bg-muted/20 text-center">
-                <p className="text-[11px] text-muted-foreground">Disiplin (40%)</p>
+                <p className="text-[11px] text-foreground">Disiplin (40%)</p>
                 <p className="font-bold text-sm">{penilaian?.skor_displin_kehadiran}</p>
               </div>
               <div className="p-2 border rounded-md bg-muted/20 text-center">
-                <p className="text-[11px] text-muted-foreground">Tanggung Jawab (35%)</p>
+                <p className="text-[11px] text-foreground">Tanggung Jawab (35%)</p>
                 <p className="font-bold text-sm">{penilaian?.skor_tanggung_jawab}</p>
               </div>
               <div className="p-2 border rounded-md bg-muted/20 text-center">
-                <p className="text-[11px] text-muted-foreground">Kepatuhan (25%)</p>
+                <p className="text-[11px] text-foreground">Kepatuhan (25%)</p>
                 <p className="font-bold text-sm">{penilaian?.skor_kepatuhan}</p>
               </div>
             </div>

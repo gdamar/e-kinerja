@@ -264,7 +264,7 @@ export function TaskLocationPicker({
                     <div className="text-xs p-1">
                       <p className="font-semibold text-primary">Titik Lokasi Tugas</p>
                       <p className="mt-0.5">{query || 'Lokasi terpilih'}</p>
-                      <p className="text-muted-foreground mt-1 font-mono">
+                      <p className="text-foreground mt-1 font-mono">
                         {currentLat.toFixed(6)}, {currentLng.toFixed(6)}
                       </p>
                     </div>
@@ -278,7 +278,7 @@ export function TaskLocationPicker({
         </div>
 
         {/* Selected Coordinates Footer */}
-        <div className="p-2.5 bg-muted/40 border-t flex items-center justify-between text-xs text-muted-foreground">
+        <div className="p-2.5 bg-muted/40 border-t flex items-center justify-between text-xs text-foreground">
           <div className="flex items-center gap-1.5 truncate">
             <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
             {hasCoords ? (
@@ -289,7 +289,7 @@ export function TaskLocationPicker({
               <span>Klik pada peta atau cari alamat untuk menentukan titik tugas</span>
             )}
           </div>
-          <span className="text-[11px] shrink-0 text-muted-foreground italic">
+          <span className="text-[11px] shrink-0 text-foreground italic">
             *Bisa diklik/geser langsung di peta
           </span>
         </div>

@@ -120,7 +120,7 @@ export default function TugasListPage() {
       ) : error ? (
         <Card>
           <CardContent className="p-6 text-center">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-foreground">
               {error instanceof OfflineTaskDataUnavailableError
                 ? 'Daftar tugas belum tersimpan untuk akses offline. Buka halaman ini saat online terlebih dahulu.'
                 : 'Gagal memuat tugas. Periksa koneksi atau layanan backend, lalu coba lagi.'}
@@ -152,7 +152,7 @@ export default function TugasListPage() {
         <div className="space-y-6">
           {Object.entries(groupedTugas || {}).map(([date, tasks]) => (
             <div key={date}>
-              <h3 className="text-sm font-medium text-muted-foreground mb-2">
+              <h3 className="text-sm font-medium text-foreground mb-2">
                 {formatDate(date)}
               </h3>
               <div className="space-y-3">
@@ -168,9 +168,9 @@ export default function TugasListPage() {
                           <h4 className="font-medium text-foreground truncate group-hover:text-primary transition-colors">
                             {t.judul_tugas}
                           </h4>
-                          <p className="text-sm text-muted-foreground truncate">{t.alamat}</p>
+                          <p className="text-sm text-foreground truncate">{t.alamat}</p>
                           {isOperator && t.petugas && (
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="text-xs text-foreground mt-1">
                               Petugas: {t.petugas.nama_phl}
                             </p>
                           )}

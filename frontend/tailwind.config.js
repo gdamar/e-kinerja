@@ -42,7 +42,7 @@ export default {
         },
         muted: {
           DEFAULT: '#78716C',
-          foreground: '#78716C',
+          foreground: '#1C1917',
         },
         border: '#E7E5E4',
         input: '#D6D3D1',

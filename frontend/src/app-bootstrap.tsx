@@ -14,7 +14,7 @@ function ApplicationError() {
         role="alert"
       >
         <h1 className="mb-2 text-xl font-semibold">Aplikasi gagal ditampilkan</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-foreground">
           Terjadi kesalahan saat memuat aplikasi. Periksa koneksi backend lalu
           muat ulang halaman.
         </p>

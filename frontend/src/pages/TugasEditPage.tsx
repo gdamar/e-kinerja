@@ -170,7 +170,7 @@ export default function TugasEditPage() {
         </Button>
         <Card className="mt-4">
           <CardContent className="p-6 text-center">
-            <p className="text-muted-foreground">Tugas tidak ditemukan</p>
+            <p className="text-foreground">Tugas tidak ditemukan</p>
           </CardContent>
         </Card>
       </div>
@@ -215,7 +215,7 @@ export default function TugasEditPage() {
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
                   <Button type="button" variant="outline" className="w-full justify-between">
-                    <span className="text-muted-foreground">
+                    <span className="text-foreground">
                       {selectedPetugas.length === 0
                         ? 'Pilih petugas'
                         : `${selectedPetugas.length} petugas dipilih`}
@@ -252,7 +252,7 @@ export default function TugasEditPage() {
                             <div>
                               <p className="font-medium">{petugas.nama_phl}</p>
                               {petugas.nik && (
-                                <p className="text-sm text-muted-foreground">
+                                <p className="text-sm text-foreground">
                                   NIK: {petugas.nik}
                                 </p>
                               )}

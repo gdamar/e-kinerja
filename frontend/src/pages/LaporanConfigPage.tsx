@@ -128,7 +128,7 @@ export default function LaporanConfigPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-foreground">
               Digunakan otomatis sebagai tanda tangan <strong>Ketua Kelompok</strong>{' '}
               (Operator pembuat laporan) atau <strong>Koordinator Lapangan</strong>{' '}
               (Kepala Seksi yang menyetujui laporan).
@@ -164,7 +164,7 @@ export default function LaporanConfigPage() {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSaveLurah} className="space-y-4">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-foreground">
                   Nama kelurahan akan ditampilkan di header PDF. Nama dan NIP Lurah
                   dicetak pada bagian <strong>Mengetahui / Lurah</strong> tanpa gambar
                   tanda tangan digital.

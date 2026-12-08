@@ -113,7 +113,7 @@ export function SingleImagePicker({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={disabled}
-          className="flex h-36 w-full max-w-xs flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/30 p-4 text-sm text-muted-foreground transition hover:border-primary/50 hover:bg-muted/50"
+          className="flex h-36 w-full max-w-xs flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-muted-foreground/30 bg-muted/30 p-4 text-sm text-foreground transition hover:border-primary/50 hover:bg-muted/50"
         >
           <ImagePlus className="h-7 w-7" />
           <span>Pilih 1 foto (maks. {maxSizeMb} MB)</span>

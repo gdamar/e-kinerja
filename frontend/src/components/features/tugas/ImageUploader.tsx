@@ -121,7 +121,7 @@ export function ImageUploader({ files, onChange, error }: ImageUploaderProps) {
       {error && <p className="text-sm text-status-error">{error}</p>}
 
       {files.length < 1 && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-foreground">
           Minimal 1 foto wajib diunggah
         </p>
       )}

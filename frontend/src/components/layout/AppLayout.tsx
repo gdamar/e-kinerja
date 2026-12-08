@@ -69,7 +69,7 @@ export function AppLayout() {
                 <h2 className="text-lg font-semibold mb-2">
                   Tidak dapat menjangkau server
                 </h2>
-                <p className="text-sm text-muted-foreground mb-4">
+                <p className="text-sm text-foreground mb-4">
                   Profil belum dapat dimuat dari server. Periksa koneksi lalu coba lagi.
                 </p>
                 <Button
@@ -89,7 +89,7 @@ export function AppLayout() {
             ) : (
               <>
                 <h2 className="text-lg font-semibold mb-2">Profil Tidak Ditemukan</h2>
-                <p className="text-sm text-muted-foreground mb-4">
+                <p className="text-sm text-foreground mb-4">
                   Akun Anda tidak ditemukan di sistem.<br />
                   Hubungi administrator untuk bantuan.
                 </p>
@@ -116,7 +116,7 @@ export function AppLayout() {
           <WifiOff className="h-10 w-10 mx-auto text-amber-600" />
           <div className="space-y-1">
             <h2 className="text-lg font-semibold">Halaman Tidak Tersedia Offline</h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-foreground">
               Halaman ini memerlukan koneksi internet. Anda tetap dapat melihat
               daftar tugas yang sudah tersimpan.
             </p>

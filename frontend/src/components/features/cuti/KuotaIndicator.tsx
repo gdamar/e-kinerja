@@ -54,14 +54,14 @@ export function KuotaIndicator({ used, remaining, total, compact = false }: Kuot
         <div className="space-y-2">
           <div className="flex items-baseline justify-between">
             <span className="text-2xl font-bold">{remaining}</span>
-            <span className="text-sm text-muted-foreground">hari tersisa dari {total}</span>
+            <span className="text-sm text-foreground">hari tersisa dari {total}</span>
           </div>
           <Progress
             value={percentage}
             variant={isEmpty ? 'error' : isLow ? 'warning' : 'default'}
             className="h-2"
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-foreground">
             {used} hari telah digunakan
           </p>
         </div>

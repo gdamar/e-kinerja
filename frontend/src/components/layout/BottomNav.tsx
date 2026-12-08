@@ -96,7 +96,7 @@ export function BottomNav() {
                     type="button"
                     className={cn(
                       'flex flex-col items-center justify-center gap-1 transition-colors',
-                      isActive || isOpen ? 'text-primary' : 'text-muted-foreground'
+                      isActive || isOpen ? 'text-primary' : 'text-foreground'
                     )}
                   >
                     <Icon
@@ -157,7 +157,7 @@ export function BottomNav() {
               onClick={(e) => handleOfflineLinkClick(e, item.path)}
               className={cn(
                 'flex flex-col items-center justify-center gap-1 transition-colors',
-                isActive ? 'text-primary' : 'text-muted-foreground'
+                isActive ? 'text-primary' : 'text-foreground'
               )}
             >
               <Icon className={cn('h-5 w-5', isActive && 'text-primary')} />

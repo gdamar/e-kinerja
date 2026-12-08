@@ -35,7 +35,7 @@ export default function CutiDetailPage() {
         </Button>
         <Card className="mt-4">
           <CardContent className="p-6 text-center">
-            <p className="text-muted-foreground">Gagal memuat detail pengajuan cuti</p>
+            <p className="text-foreground">Gagal memuat detail pengajuan cuti</p>
           </CardContent>
         </Card>
       </div>
@@ -74,19 +74,19 @@ export default function CutiDetailPage() {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-sm text-muted-foreground">Jenis Cuti</p>
+              <p className="text-sm text-foreground">Jenis Cuti</p>
               <p className="font-medium">{cuti.jenis_cuti}</p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Durasi</p>
+              <p className="text-sm text-foreground">Durasi</p>
               <p className="font-medium">{duration} hari</p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Tanggal Mulai</p>
+              <p className="text-sm text-foreground">Tanggal Mulai</p>
               <p className="font-medium">{formatDate(cuti.tgl_mulai)}</p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Tanggal Selesai</p>
+              <p className="text-sm text-foreground">Tanggal Selesai</p>
               <p className="font-medium">{formatDate(cuti.tgl_selesai)}</p>
             </div>
           </div>
@@ -94,7 +94,7 @@ export default function CutiDetailPage() {
           <Separator />
 
           <div>
-            <p className="text-sm text-muted-foreground mb-1">Alasan</p>
+            <p className="text-sm text-foreground mb-1">Alasan</p>
             <p className="font-medium">{cuti.alasan || '-'}</p>
           </div>
         </CardContent>
@@ -112,19 +112,19 @@ export default function CutiDetailPage() {
           <CardContent className="space-y-2">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Nama</p>
+                <p className="text-sm text-foreground">Nama</p>
                 <p className="font-medium">{cuti.petugas.nama_phl}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">NIK</p>
+                <p className="text-sm text-foreground">NIK</p>
                 <p className="font-medium">{cuti.petugas.nik}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Email</p>
+                <p className="text-sm text-foreground">Email</p>
                 <p className="font-medium">{cuti.petugas.email}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">No. Telepon</p>
+                <p className="text-sm text-foreground">No. Telepon</p>
                 <p className="font-medium">{cuti.petugas.no_telp}</p>
               </div>
             </div>
@@ -165,19 +165,27 @@ export default function CutiDetailPage() {
               <div className="w-2 h-2 rounded-full bg-status-warning mt-2" />
               <div>
                 <p className="font-medium text-sm">Pengajuan Diajukan</p>
-                <p className="text-xs text-muted-foreground">{formatDateTime(cuti.created_at)}</p>
+                <p className="text-xs text-foreground">{formatDateTime(cuti.created_at)}</p>
               </div>
             </div>
-            {cuti.updated_at !== cuti.created_at && (
+            {cuti.status_approval !== 'Menunggu' && (
               <div className="flex items-start gap-3">
                 <div className={`w-2 h-2 rounded-full mt-2 ${getStatusColor(cuti.status_approval)}`} />
-                <div>
+                <div className="space-y-1 flex-1 min-w-0">
                   <p className="font-medium text-sm">
                     Status: {cuti.status_approval}
                     {cuti.status_approval === 'Disetujui' && ' ✓'}
                     {cuti.status_approval === 'Tidak Disetujui' && ' ✗'}
                   </p>
-                  <p className="text-xs text-muted-foreground">{formatDateTime(cuti.updated_at)}</p>
+                  <p className="text-xs text-foreground">{formatDateTime(cuti.updated_at)}</p>
+                  {cuti.catatan_operator && (
+                    <div className="mt-2 p-2.5 rounded-md bg-muted/50 border text-sm">
+                      <p className="text-xs font-medium text-foreground mb-0.5">
+                        Catatan Operator
+                      </p>
+                      <p className="text-sm whitespace-pre-wrap">{cuti.catatan_operator}</p>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

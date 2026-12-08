@@ -168,7 +168,7 @@ export default function TugasNewPage() {
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
                   <Button type="button" variant="outline" className="w-full justify-between">
-                    <span className="text-muted-foreground">
+                    <span className="text-foreground">
                       {selectedPetugas.length === 0
                         ? 'Pilih petugas'
                         : `${selectedPetugas.length} petugas dipilih`}
@@ -205,7 +205,7 @@ export default function TugasNewPage() {
                             <div>
                               <p className="font-medium">{petugas.nama_phl}</p>
                               {petugas.nik && (
-                                <p className="text-sm text-muted-foreground">
+                                <p className="text-sm text-foreground">
                                   NIK: {petugas.nik}
                                 </p>
                               )}

@@ -90,7 +90,7 @@ export function Sidebar() {
                   'flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors',
                   isActive
                     ? 'bg-primary/10 text-primary'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    : 'text-foreground hover:bg-primary/10 hover:text-primary',
                   isCollapsed && 'justify-center px-0 w-10 mx-auto'
                 )}
               >
@@ -122,7 +122,7 @@ export function Sidebar() {
             {!isCollapsed && (
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{activeProfile?.nama_phl || 'User'}</p>
-                <p className="text-xs text-muted-foreground truncate">{activeProfile?.role?.nama_role === 'petugas'? 'Petugas': activeProfile?.role?.nama_role === 'operator' ? 'Operator' : activeProfile?.role?.nama_role === 'kepala_sesi' ? 'Kepala Seksi' : '' || ''}</p>
+                <p className="text-xs text-foreground truncate">{activeProfile?.role?.nama_role === 'petugas'? 'Petugas': activeProfile?.role?.nama_role === 'operator' ? 'Operator' : activeProfile?.role?.nama_role === 'kepala_sesi' ? 'Kepala Seksi' : '' || ''}</p>
               </div>
             )}
           </div>

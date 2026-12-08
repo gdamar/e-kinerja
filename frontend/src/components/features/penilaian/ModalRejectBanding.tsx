@@ -95,7 +95,7 @@ export function ModalRejectBanding({
             </div>
             <div>
               <span className="font-semibold text-foreground">Catatan Petugas:</span>
-              <p className="mt-0.5 text-muted-foreground whitespace-pre-wrap">
+              <p className="mt-0.5 text-foreground whitespace-pre-wrap">
                 {banding?.catatan_petugas}
               </p>
             </div>
@@ -121,7 +121,7 @@ export function ModalRejectBanding({
 
           {/* Nilai Saat Ini (Tetap/Tidak Berubah) */}
           <div className="p-3 border rounded-lg bg-muted/10 text-xs space-y-1">
-            <p className="text-muted-foreground">
+            <p className="text-foreground">
               *Jika ditolak, skor awal petugas tetap berlaku tanpa perubahan nilai.
             </p>
             <p className="font-medium">

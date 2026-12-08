@@ -88,7 +88,7 @@ export default function LaporanPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Laporan Kinerja</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-foreground">
             Kelola laporan harian dan 3 bulanan PPSU tingkat kelurahan.
           </p>
         </div>
@@ -184,7 +184,7 @@ export default function LaporanPage() {
               <Skeleton className="h-14 w-full" />
             </div>
           ) : !laporanList || laporanList.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 text-center text-muted-foreground">
+            <div className="flex flex-col items-center justify-center py-10 text-center text-foreground">
               <FileText className="mb-2 h-10 w-10 opacity-40" />
               <p className="text-sm">Belum ada laporan yang sesuai filter.</p>
             </div>
