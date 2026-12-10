@@ -1,6 +1,5 @@
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 
 interface KuotaIndicatorProps {
@@ -11,7 +10,6 @@ interface KuotaIndicatorProps {
 }
 
 export function KuotaIndicator({ used, remaining, total, compact = false }: KuotaIndicatorProps) {
-  const percentage = (used / total) * 100;
   const isLow = remaining <= 3;
   const isEmpty = remaining === 0;
 
@@ -56,11 +54,6 @@ export function KuotaIndicator({ used, remaining, total, compact = false }: Kuot
             <span className="text-2xl font-bold">{remaining}</span>
             <span className="text-sm text-foreground">hari tersisa dari {total}</span>
           </div>
-          <Progress
-            value={percentage}
-            variant={isEmpty ? 'error' : isLow ? 'warning' : 'default'}
-            className="h-2"
-          />
           <p className="text-xs text-foreground">
             {used} hari telah digunakan
           </p>

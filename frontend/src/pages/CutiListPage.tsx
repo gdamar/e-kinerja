@@ -53,7 +53,7 @@ export default function CutiListPage() {
         }
       />
 
-      <Tabs defaultValue={isStaff ? 'all' : 'pending'}>
+      <Tabs defaultValue={isStaff ? 'pending' : 'all'}>
         <TabsList>
           <TabsTrigger value="all">Semua</TabsTrigger>
           {isStaff && (

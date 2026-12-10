@@ -79,17 +79,21 @@ export function LaporanPdfPreviewModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex h-[88dvh] max-w-5xl flex-col p-4 sm:p-6">
-        <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-          <DialogTitle>Preview Dokumen PDF</DialogTitle>
-          <Button
-            type="button"
-            size="sm"
-            onClick={handleDownload}
-            disabled={!blobUrl || isGenerating}
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Unduh PDF
-          </Button>
+        <DialogHeader className="flex flex-col gap-3 space-y-0 pb-2 text-left">
+          <div className="pr-8">
+            <DialogTitle>Preview Dokumen PDF</DialogTitle>
+          </div>
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleDownload}
+              disabled={!blobUrl || isGenerating}
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Unduh PDF
+            </Button>
+          </div>
         </DialogHeader>
 
         <div className="relative flex-1 overflow-hidden rounded-md border bg-muted/30">
