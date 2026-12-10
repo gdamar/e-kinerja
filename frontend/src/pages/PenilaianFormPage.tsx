@@ -21,7 +21,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Progress } from '@/components/ui/progress';
 import { SkorInput } from '@/components/features/penilaian';
 import { ROUTES, BULAN_OPTIONS } from '@/lib/constants';
 import { useToast } from '@/hooks/useToast';
@@ -335,7 +334,7 @@ export default function PenilaianFormPage() {
             />
 
             {/* Total */}
-            <div className="pt-4 border-t space-y-2">
+            <div className="pt-4 border-t">
               <div className="flex items-center justify-between">
                 <Label className="text-base font-semibold">Total Nilai</Label>
                 <span
@@ -350,10 +349,6 @@ export default function PenilaianFormPage() {
                   {total.toFixed(1)}
                 </span>
               </div>
-              <Progress value={total} className="h-3" />
-              <p className="text-xs text-foreground text-right">
-                ({(skor1 + skor2 + skor3).toFixed(0)} / 3)
-              </p>
             </div>
           </CardContent>
         </Card>
