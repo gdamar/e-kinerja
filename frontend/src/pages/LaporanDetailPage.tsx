@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Eye } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -6,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RoleGate } from '@/components/shared/RoleGate';
-import { LaporanPdfPreviewModal } from '@/components/features/laporan/LaporanPdfPreviewModal';
+import { useLaporanPdfPreview } from '@/hooks/useLaporanPdfPreview';
 import {
   useApproveLaporan,
   useLaporanDetail,
@@ -31,7 +30,7 @@ export default function LaporanDetailPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const { toast } = useToast();
-  const [previewOpen, setPreviewOpen] = useState(false);
+  const { isGenerating: isPreviewGenerating, previewPdf } = useLaporanPdfPreview();
 
   const { data: laporan, isLoading } = useLaporanDetail(id ?? '');
   const { data: templateConfig } = useLaporanTemplateConfig();
@@ -111,7 +110,14 @@ export default function LaporanDetailPage() {
           <Button
             type="button"
             variant="outline"
-            onClick={() => setPreviewOpen(true)}
+            isLoading={isPreviewGenerating}
+            onClick={() =>
+              previewPdf({
+                laporan,
+                templateConfig,
+                fileName: `laporan-${laporan.jenis_laporan}-${laporan.tanggal_laporan}.pdf`,
+              })
+            }
           >
             <Eye className="mr-2 h-4 w-4" />
             Preview & Ekspor PDF
@@ -225,13 +231,6 @@ export default function LaporanDetailPage() {
         </CardContent>
       </Card>
 
-      <LaporanPdfPreviewModal
-        open={previewOpen}
-        onOpenChange={setPreviewOpen}
-        laporan={laporan}
-        templateConfig={templateConfig}
-        fileName={`laporan-${laporan.jenis_laporan}-${laporan.tanggal_laporan}.pdf`}
-      />
     </div>
   );
 }

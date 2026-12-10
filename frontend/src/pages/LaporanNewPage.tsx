@@ -18,7 +18,7 @@ import {
   TugasLaporanItemCard,
   type SelectedTugasLaporanState,
 } from '@/components/features/laporan/TugasLaporanItemCard';
-import { LaporanPdfPreviewModal } from '@/components/features/laporan/LaporanPdfPreviewModal';
+import { useLaporanPdfPreview } from '@/hooks/useLaporanPdfPreview';
 import {
   useCreateLaporan,
   useLaporanTemplateConfig,
@@ -59,7 +59,7 @@ export default function LaporanNewPage() {
   const [selectedMap, setSelectedMap] = useState<
     Record<string, SelectedTugasLaporanState>
   >({});
-  const [previewOpen, setPreviewOpen] = useState(false);
+  const { isGenerating: isPreviewGenerating, previewPdf } = useLaporanPdfPreview();
 
   const periodeAwal = getLocalDateString(monthRange.from);
   const periodeAkhir = monthRange.to
@@ -248,7 +248,14 @@ export default function LaporanNewPage() {
             type="button"
             variant="outline"
             disabled={selectedItems.length === 0}
-            onClick={() => setPreviewOpen(true)}
+            isLoading={isPreviewGenerating}
+            onClick={() =>
+              previewPdf({
+                laporan: previewLaporan,
+                templateConfig,
+                fileName: `laporan-${jenis}-${jenis === 'harian' ? tanggal : `${periodeAwal}_${periodeAkhir}`}.pdf`,
+              })
+            }
           >
             <Eye className="mr-2 h-4 w-4" />
             Preview PDF
@@ -373,13 +380,6 @@ export default function LaporanNewPage() {
         )}
       </div>
 
-      <LaporanPdfPreviewModal
-        open={previewOpen}
-        onOpenChange={setPreviewOpen}
-        laporan={previewLaporan}
-        templateConfig={templateConfig}
-        fileName={`laporan-${jenis}-${jenis === 'harian' ? tanggal : `${periodeAwal}_${periodeAkhir}`}.pdf`}
-      />
     </div>
   );
 }
