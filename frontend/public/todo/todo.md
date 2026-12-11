@@ -38,6 +38,22 @@
 - [ ] Push Notification untuk:
   - [ ] Tugas Baru(Petugas)
   - [ ] Pengajuan Cuti(Operator)
+
   - [ ] Penilaian Baru(Petugas)
   - [ ] Pengajuan Banding Baru(Operator)
   - [ ] Pengajuan Banding Disetujui/Ditolak(Petugas)
+
+## Bug
+
+- /akun
+- [-] Nonaktifkan akun belum fungsi
+  - Tambahin flagging field is_active di master_petugas
+  - Ubah query fetching, antara join ke service auth supabase dan tabel master_petugas atau cukup master_petugas
+- /cuti
+  - [x] Tab Menunggu persetujuan
+    - Hilangkan card persetujuan cuti, pindahkan list card pengajuan yang ada di dalam menu persetujuan cuti ke tab menunggu
+    - Ketika diklik akan mengarahkan ke `cuti/:id`
+    - Ketika tombol setuju dan tolak diklik terdapat modal yang berisi catatan **Operator**
+    - Tampilkan toast setelah catatan keputusan serta catatan berhasil disubmit
+- laporan
+  - Tambahin fitur edit laporan
