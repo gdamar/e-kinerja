@@ -8,6 +8,7 @@ export const ROUTES = {
   TUGAS_EDIT: '/tugas/:id/edit',
   TUGAS_NEW: '/tugas/baru',
   LAPORAN: '/laporan',
+  LAPORAN_EDIT: '/laporan/edit/:id',
   CUTI: '/cuti',
   CUTI_DETAIL: '/cuti/:id',
   CUTI_AJUAN: '/cuti/ajuan',

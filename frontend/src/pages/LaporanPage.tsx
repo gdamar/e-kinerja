@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Eye,
   FileText,
+  Pencil,
   Plus,
   Settings,
 } from 'lucide-react';
@@ -253,6 +254,27 @@ export default function LaporanPage() {
                                 </TooltipTrigger>
                                 <TooltipContent>Lihat Detail & PDF</TooltipContent>
                               </Tooltip>
+
+                              {item.status === 'menunggu' && (
+                                <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8 p-0"
+                                        aria-label="Edit Laporan"
+                                        onClick={() =>
+                                          navigate(`${ROUTES.LAPORAN}/edit/${item.id}`)
+                                        }
+                                      >
+                                        <Pencil className="h-4 w-4" />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Edit Laporan</TooltipContent>
+                                  </Tooltip>
+                                </RoleGate>
+                              )}
 
                               {item.status === 'menunggu' && (
                                 <RoleGate roles={[ROLE_CODES.KEPALA_SESI]}>

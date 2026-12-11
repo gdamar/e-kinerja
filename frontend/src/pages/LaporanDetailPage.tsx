@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Eye } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Eye, Pencil } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -122,6 +122,21 @@ export default function LaporanDetailPage() {
             <Eye className="mr-2 h-4 w-4" />
             Preview & Ekspor PDF
           </Button>
+
+          {laporan.status === 'menunggu' && (
+            <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() =>
+                  navigate(`${ROUTES.LAPORAN}/edit/${laporan.id}`)
+                }
+              >
+                <Pencil className="mr-2 h-4 w-4" />
+                Edit Laporan
+              </Button>
+            </RoleGate>
+          )}
 
           {laporan.status === 'menunggu' && (
             <RoleGate roles={[ROLE_CODES.KEPALA_SESI]}>

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Eye, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -21,10 +21,13 @@ import {
 import { useLaporanPdfPreview } from '@/hooks/useLaporanPdfPreview';
 import {
   useCreateLaporan,
+  useLaporanDetail,
   useLaporanTemplateConfig,
   useTugasKandidatLaporan,
+  useUpdateLaporan,
   type TugasKandidatItem,
 } from '@/hooks/useLaporan';
+import { normalizeFotoUrls } from '@/lib/templates/laporan/TemplateLaporan';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { getLocalDateString } from '@/lib/utils';
@@ -36,10 +39,13 @@ import {
 import type { JenisLaporan, KodePekerjaan, LaporanHeader } from '@/types';
 
 export default function LaporanNewPage() {
+  const { id } = useParams<{ id: string }>();
+  const isEditMode = Boolean(id);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const { toast } = useToast();
+  const hasHydratedRef = useRef(false);
 
   const initialJenis =
     searchParams.get('jenis') === 'trimester' ? 'trimester' : 'harian';
@@ -75,11 +81,63 @@ export default function LaporanNewPage() {
   });
 
   const { data: templateConfig } = useLaporanTemplateConfig();
+  const { data: existingLaporan, isLoading: isLoadingDetail } = useLaporanDetail(
+    id ?? ''
+  );
   const createLaporan = useCreateLaporan();
+  const updateLaporan = useUpdateLaporan();
+  const isSaving = createLaporan.isPending || updateLaporan.isPending;
+
+  useEffect(() => {
+    if (!isEditMode || !existingLaporan) return;
+
+    if (existingLaporan.status === 'disetujui') {
+      toast({
+        title: 'Laporan terkunci',
+        description: 'Laporan yang sudah disetujui tidak dapat diedit.',
+        variant: 'destructive',
+      });
+      navigate(`${ROUTES.LAPORAN}/${existingLaporan.id}`, { replace: true });
+      return;
+    }
+
+    if (hasHydratedRef.current) return;
+    hasHydratedRef.current = true;
+
+    setJenis(existingLaporan.jenis_laporan);
+    const firstKode = existingLaporan.items?.[0]?.tugas?.kode;
+    if (firstKode) {
+      setKode(firstKode);
+    }
+
+    if (existingLaporan.jenis_laporan === 'harian') {
+      setTanggal(existingLaporan.tanggal_laporan);
+    } else {
+      setMonthRange({
+        from: new Date(existingLaporan.tanggal_laporan),
+        to: existingLaporan.periode_akhir
+          ? new Date(existingLaporan.periode_akhir)
+          : undefined,
+      });
+    }
+
+    const initialMap: Record<string, SelectedTugasLaporanState> = {};
+    for (const item of existingLaporan.items ?? []) {
+      initialMap[item.id_tugas] = {
+        selected: true,
+        selectedFotos: normalizeFotoUrls(item.foto_proses_url),
+        keterangan: item.keterangan ?? '',
+        idTugasLog: item.id_tugas_log ?? null,
+      };
+    }
+    setSelectedMap(initialMap);
+  }, [isEditMode, existingLaporan, navigate, toast]);
 
   const handleJenisChange = (next: JenisLaporan) => {
     setJenis(next);
-    setSearchParams({ jenis: next });
+    if (!isEditMode) {
+      setSearchParams({ jenis: next });
+    }
     setSelectedMap({});
   };
 
@@ -144,16 +202,33 @@ export default function LaporanNewPage() {
     }));
   };
 
+  const mergedKandidatList = useMemo(() => {
+    const base = kandidatList ?? [];
+    if (!isEditMode || !existingLaporan?.items?.length) return base;
+
+    const existingIds = new Set(base.map((t) => t.id));
+    const extras: TugasKandidatItem[] = [];
+    for (const item of existingLaporan.items) {
+      if (item.tugas && !existingIds.has(item.id_tugas)) {
+        existingIds.add(item.id_tugas);
+        extras.push({
+          ...item.tugas,
+          tugas_log: [],
+        } as TugasKandidatItem);
+      }
+    }
+    return [...base, ...extras];
+  }, [kandidatList, isEditMode, existingLaporan]);
+
   const selectedItems = useMemo(() => {
-    if (!kandidatList) return [];
-    return kandidatList
+    return mergedKandidatList
       .filter((t) => selectedMap[t.id]?.selected)
       .map((t, idx) => ({
         tugas: t,
         state: selectedMap[t.id],
         nomorUrut: idx + 1,
       }));
-  }, [kandidatList, selectedMap]);
+  }, [mergedKandidatList, selectedMap]);
 
   const previewLaporan: LaporanHeader | null = useMemo(() => {
     if (selectedItems.length === 0) return null;
@@ -197,19 +272,39 @@ export default function LaporanNewPage() {
     }
 
     try {
+      const itemsPayload = selectedItems.map(({ tugas, state, nomorUrut }) => ({
+        id_tugas: tugas.id,
+        id_tugas_log: state.idTugasLog ?? null,
+        nomor_urut: nomorUrut,
+        foto_proses_url: state.selectedFotos,
+        keterangan: state.keterangan,
+      }));
+
+      if (isEditMode && id) {
+        await updateLaporan.mutateAsync({
+          laporanId: id,
+          jenis_laporan: jenis,
+          kelurahan: DEFAULT_KELURAHAN,
+          tanggal_laporan: jenis === 'harian' ? tanggal : periodeAwal,
+          periode_akhir: jenis === 'trimester' ? periodeAkhir : null,
+          items: itemsPayload,
+        });
+
+        toast({
+          title: 'Laporan diperbarui',
+          description: 'Perubahan laporan berhasil disimpan.',
+        });
+        navigate(`${ROUTES.LAPORAN}/${id}`);
+        return;
+      }
+
       const created = await createLaporan.mutateAsync({
         jenis_laporan: jenis,
         kelurahan: DEFAULT_KELURAHAN,
         tanggal_laporan: jenis === 'harian' ? tanggal : periodeAwal,
         periode_akhir: jenis === 'trimester' ? periodeAkhir : null,
         id_operator: profile.id,
-        items: selectedItems.map(({ tugas, state, nomorUrut }) => ({
-          id_tugas: tugas.id,
-          id_tugas_log: state.idTugasLog ?? null,
-          nomor_urut: nomorUrut,
-          foto_proses_url: state.selectedFotos,
-          keterangan: state.keterangan,
-        })),
+        items: itemsPayload,
       });
 
       toast({
@@ -219,7 +314,7 @@ export default function LaporanNewPage() {
       });
       navigate(`${ROUTES.LAPORAN}/${created.id}`);
     } catch (err) {
-      console.error('Failed to create laporan:', err);
+      console.error('Failed to save laporan:', err);
       toast({
         title: 'Gagal menyimpan laporan',
         description: 'Terjadi kesalahan saat menyimpan laporan.',
@@ -227,6 +322,16 @@ export default function LaporanNewPage() {
       });
     }
   };
+
+  if (isEditMode && isLoadingDetail) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-9 w-48" />
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -240,7 +345,9 @@ export default function LaporanNewPage() {
             <ArrowLeft className="mr-1 h-4 w-4" />
             Kembali
           </Button>
-          <h1 className="text-xl font-semibold">Laporan Baru</h1>
+          <h1 className="text-xl font-semibold">
+            {isEditMode ? 'Edit Laporan' : 'Laporan Baru'}
+          </h1>
         </div>
 
         <div className="flex gap-2">
@@ -265,13 +372,13 @@ export default function LaporanNewPage() {
             disabled={
               !profile?.id ||
               selectedItems.length === 0 ||
-              createLaporan.isPending
+              isSaving
             }
-            isLoading={createLaporan.isPending}
+            isLoading={isSaving}
             onClick={handleSave}
           >
             <Save className="mr-2 h-4 w-4" />
-            Simpan Laporan
+            {isEditMode ? 'Simpan Perubahan' : 'Simpan Laporan'}
           </Button>
         </div>
       </div>
@@ -358,7 +465,7 @@ export default function LaporanNewPage() {
             <Skeleton className="h-24 w-full" />
             <Skeleton className="h-24 w-full" />
           </div>
-        ) : !kandidatList || kandidatList.length === 0 ? (
+        ) : mergedKandidatList.length === 0 ? (
           <Card>
             <CardContent className="p-8 text-center text-sm text-muted-foreground">
               Tidak ada tugas untuk kode dan tanggal/periode yang dipilih.
@@ -366,7 +473,7 @@ export default function LaporanNewPage() {
           </Card>
         ) : (
           <div className="space-y-3">
-            {kandidatList.map((tugas) => (
+            {mergedKandidatList.map((tugas) => (
               <TugasLaporanItemCard
                 key={tugas.id}
                 tugas={tugas}

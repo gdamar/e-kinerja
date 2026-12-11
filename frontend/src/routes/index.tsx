@@ -128,6 +128,16 @@ export function createRouter() {
           ),
         },
         {
+          path: ROUTES.LAPORAN_EDIT,
+          element: (
+            <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <LaporanNewPage />
+              </Suspense>
+            </RoleGate>
+          ),
+        },
+        {
           path: `${ROUTES.LAPORAN}/konfigurasi`,
           element: (
             <RoleGate roles={[ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI]}>

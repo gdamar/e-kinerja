@@ -227,6 +227,42 @@ export function useCreateLaporan() {
   });
 }
 
+export interface UpdateLaporanInput extends Omit<CreateLaporanInput, 'id_operator'> {
+  laporanId: string;
+}
+
+export function useUpdateLaporan() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: UpdateLaporanInput) => {
+      const { data, error } = await supabase.rpc('update_laporan_with_items', {
+        p_laporan_id: input.laporanId,
+        p_jenis_laporan: input.jenis_laporan,
+        p_kelurahan: input.kelurahan,
+        p_tanggal_laporan: input.tanggal_laporan,
+        p_periode_akhir: input.periode_akhir ?? null,
+        p_items: input.items.map((item) => ({
+          id_tugas: item.id_tugas,
+          id_tugas_log: item.id_tugas_log ?? null,
+          nomor_urut: item.nomor_urut,
+          foto_proses_url: item.foto_proses_url,
+          keterangan: item.keterangan,
+        })),
+      });
+
+      if (error) throw error;
+      return data as LaporanHeader;
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['laporan'] });
+      queryClient.invalidateQueries({
+        queryKey: ['laporan', 'detail', variables.laporanId],
+      });
+    },
+  });
+}
+
 export function useApproveLaporan() {
   const queryClient = useQueryClient();
 

@@ -72,13 +72,29 @@ export function TugasLaporanItemCard({
     }
   };
 
-  const handleAppendDescription = (text: string) => {
+  const removeDescriptionSegment = (current: string, target: string): string => {
+    const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return current
+      .replace(new RegExp(`(?:\\.\\s*)?${escaped}(?:\\s*\\.)?`, 'g'), (match) =>
+        match.startsWith('.') && match.endsWith('.') ? '.' : ''
+      )
+      .replace(/^\s*\.\s*|\s*\.\s*$/g, '')
+      .replace(/\.\s*\./g, '.')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  };
+
+  const handleToggleDescription = (rawText: string) => {
+    const text = rawText.trim();
     if (!text) return;
     const current = state.keterangan.trim();
-    if (!current) {
+    if (current.includes(text)) {
+      onChangeState({ keterangan: removeDescriptionSegment(current, text) });
+    } else if (!current) {
       onChangeState({ keterangan: text });
-    } else if (!current.includes(text)) {
-      onChangeState({ keterangan: `${current}. ${text}` });
+    } else {
+      const normalized = current.replace(/\.+$/, '').trim();
+      onChangeState({ keterangan: `${normalized}. ${text}` });
     }
   };
 
@@ -168,22 +184,36 @@ export function TugasLaporanItemCard({
         </div>
         {finishedLogs.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
-            {finishedLogs.map((log) => (
-              <Button
-                key={log.id}
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-7 text-xs"
-                onClick={() => handleAppendDescription(log.deskripsi)}
-              >
-                + {log.petugas?.nama_phl || 'Petugas'}: &quot;
-                {log.deskripsi.length > 24
-                  ? `${log.deskripsi.slice(0, 24)}...`
-                  : log.deskripsi}
-                &quot;
-              </Button>
-            ))}
+            {finishedLogs.map((log) => {
+              const desc = log.deskripsi?.trim() ?? '';
+              const isSelected = Boolean(desc && state.keterangan.includes(desc));
+              return (
+                <Button
+                  key={log.id}
+                  type="button"
+                  variant={isSelected ? 'default' : 'outline'}
+                  size="sm"
+                  disabled={!desc}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    'h-auto min-h-7 py-1 px-2.5 text-xs transition-colors',
+                    isSelected
+                      ? 'border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700'
+                      : 'border-border hover:border-primary/50'
+                  )}
+                  onClick={() => handleToggleDescription(desc)}
+                >
+                  {isSelected ? (
+                    <Check className="mr-1.5 h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <span className="mr-1">+</span>
+                  )}
+                  {log.petugas?.nama_phl || 'Petugas'}: &quot;
+                  {desc.length > 24 ? `${desc.slice(0, 24)}...` : desc}
+                  &quot;
+                </Button>
+              );
+            })}
             {finishedLogs.length > 1 && (
               <Button
                 type="button"
