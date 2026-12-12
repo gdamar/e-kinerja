@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useAuth } from '@/context/AuthContext';
-import { Sidebar } from './Sidebar';
 
 interface HeaderProps {
   title?: string;
@@ -41,7 +40,7 @@ export function Header({ title }: HeaderProps) {
                     </Avatar>
                     <div>
                       <p className="text-sm font-medium">{profile?.nama_phl}</p>
-                      <p className="text-xs text-muted-foreground">{profile?.role?.nama_role}</p>
+                      <p className="text-xs text-foreground">{profile?.role?.nama_role}</p>
                     </div>
                   </div>
                 </div>
@@ -54,7 +53,7 @@ export function Header({ title }: HeaderProps) {
 
         {/* Desktop - Date */}
         <div className="hidden md:flex items-center gap-4">
-          <span className="text-sm text-muted-foreground">
+          <span className="text-sm text-foreground">
             {new Date().toLocaleDateString('id-ID', {
               weekday: 'long',
               day: 'numeric',

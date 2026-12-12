@@ -33,11 +33,11 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div className={cn('flex flex-col items-center justify-center py-12 text-center', className)}>
       <div className="rounded-full bg-muted p-4">
-        <Icon className="h-10 w-10 text-muted-foreground" />
+        <Icon className="h-10 w-10 text-secondary" />
       </div>
       <h3 className="mt-4 text-lg font-semibold text-foreground">{title}</h3>
       {description && (
-        <p className="mt-1 text-sm text-muted-foreground max-w-sm">{description}</p>
+        <p className="mt-1 text-sm text-foreground max-w-sm">{description}</p>
       )}
       {renderAction()}
     </div>

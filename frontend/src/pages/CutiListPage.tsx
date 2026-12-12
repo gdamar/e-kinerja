@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,9 +10,9 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCutiList } from '@/hooks/useCutiList';
 import { useAuth } from '@/context/AuthContext';
-import { RoleGate } from '@/components/shared/RoleGate';
-import { CutiCard } from '@/components/features/cuti';
+import { CutiCard, ModalApprovalCuti, type CutiApprovalAction } from '@/components/features/cuti';
 import { ROUTES, ROLE_CODES, STATUS_APPROVAL } from '@/lib/constants';
+import type { Cuti } from '@/types';
 
 export default function CutiListPage() {
   const navigate = useNavigate();
@@ -25,8 +26,21 @@ export default function CutiListPage() {
   const isKepalasesi = profile?.role?.nama_role === ROLE_CODES.KEPALA_SESI;
   const isStaff = isOperator || isKepalasesi;
 
+  const [selectedCuti, setSelectedCuti] = useState<Cuti | null>(null);
+  const [approvalAction, setApprovalAction] = useState<CutiApprovalAction | null>(null);
+
+  const openApprovalModal = (cuti: Cuti, action: CutiApprovalAction) => {
+    setSelectedCuti(cuti);
+    setApprovalAction(action);
+  };
+
+  const closeApprovalModal = () => {
+    setSelectedCuti(null);
+    setApprovalAction(null);
+  };
+
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title="Cuti"
         actions={
@@ -41,6 +55,7 @@ export default function CutiListPage() {
 
       <Tabs defaultValue={isStaff ? 'pending' : 'all'}>
         <TabsList>
+          <TabsTrigger value="all">Semua</TabsTrigger>
           {isStaff && (
             <TabsTrigger value="pending" className="relative">
               Menunggu
@@ -54,7 +69,6 @@ export default function CutiListPage() {
               )}
             </TabsTrigger>
           )}
-          <TabsTrigger value="all">Semua</TabsTrigger>
         </TabsList>
 
         {isStaff && (
@@ -77,7 +91,14 @@ export default function CutiListPage() {
             ) : (
               <div className="space-y-3">
                 {pendingCuti.map((cuti) => (
-                  <CutiCard key={cuti.id} cuti={cuti} showPetugas onClick={() => navigate(ROUTES.CUTI_DETAIL.replace(':id', cuti.id))} />
+                  <CutiCard
+                    key={cuti.id}
+                    cuti={cuti}
+                    showPetugas
+                    onApprove={() => openApprovalModal(cuti, 'Disetujui')}
+                    onReject={() => openApprovalModal(cuti, 'Tidak Disetujui')}
+                    onClick={() => navigate(ROUTES.CUTI_DETAIL.replace(':id', cuti.id))}
+                  />
                 ))}
               </div>
             )}
@@ -119,30 +140,12 @@ export default function CutiListPage() {
         </TabsContent>
       </Tabs>
 
-      {/* Quick Link for Operator/Kepala Sesi */}
-      <RoleGate roles={[ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI]}>
-        <Card
-          className="cursor-pointer hover:bg-muted/50 transition-colors"
-          onClick={() => navigate(ROUTES.CUTI_APPROVAL)}
-        >
-          <CardContent className="p-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-full bg-status-warning/10">
-                <Calendar className="h-5 w-5 text-status-warning" />
-              </div>
-              <div>
-                <p className="font-medium">Persetujuan Cuti</p>
-                <p className="text-sm text-muted-foreground">
-                  {pendingCuti?.length || 0} menunggun persetujuan
-                </p>
-              </div>
-            </div>
-            <Button variant="ghost" size="sm">
-              Proses
-            </Button>
-          </CardContent>
-        </Card>
-      </RoleGate>
+      <ModalApprovalCuti
+        cuti={selectedCuti}
+        action={approvalAction}
+        isOpen={Boolean(selectedCuti && approvalAction)}
+        onClose={closeApprovalModal}
+      />
     </div>
   );
 }

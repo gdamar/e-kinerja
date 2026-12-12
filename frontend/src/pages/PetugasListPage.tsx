@@ -38,7 +38,7 @@ export default function PetugasListPage() {
   };
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title="Manage Petugas"
         description="Kelola data master petugas PHL"
@@ -191,7 +191,7 @@ export default function PetugasListPage() {
       ) : (
         <div className="space-y-4">
           {/* Table Header */}
-          <div className="hidden md:grid grid-cols-12 gap-4 px-4 text-sm font-medium text-muted-foreground">
+          <div className="hidden md:grid grid-cols-12 gap-4 px-4 text-sm font-medium text-foreground">
             <div className="col-span-2">NIK</div>
             <div className="col-span-3">Nama</div>
             <div className="col-span-1">JK</div>
@@ -208,38 +208,38 @@ export default function PetugasListPage() {
                 <CardContent className="p-4">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                     <div className="col-span-2">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         NIK:{' '}
                       </span>
                       {petugas.nik || '-'}
                     </div>
                     <div className="col-span-3 font-medium">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Nama:{' '}
                       </span>
                       {petugas.nama_phl}
                       <br />
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Email:{' '}
                       </span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-xs text-foreground">
                         {petugas.email}
                       </span>
                     </div>
                     <div className="col-span-1">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         JK:{' '}
                       </span>
                       {petugas.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan'}
                     </div>
                     <div className="col-span-2">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         No. Telp:{' '}
                       </span>
                       {petugas.no_telp || '-'}
                     </div>
                     <div className="col-span-2">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Role:{' '}
                       </span>
                       <Badge
@@ -255,7 +255,7 @@ export default function PetugasListPage() {
                       </Badge>
                     </div>
                     <div className="col-span-1">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Status:{' '}
                       </span>
                       <Badge variant={petugas.status_aktif ? 'success' : 'error'}>
@@ -299,7 +299,7 @@ function StatCard({
   return (
     <Card>
       <CardContent className="p-4">
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="text-sm text-foreground">{label}</p>
         <p className="text-2xl font-bold">{value}</p>
       </CardContent>
     </Card>

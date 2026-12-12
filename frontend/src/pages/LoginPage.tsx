@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useAuth } from '@/context/AuthContext';
 import { ROUTES } from '@/lib/constants';
+import { Toaster } from '@/hooks/useToast';
 
 const loginSchema = z.object({
   email: z.string().email('Email tidak valid'),
@@ -36,7 +37,7 @@ export default function LoginPage() {
     const { error: signInError } = await signIn(data.email, data.password);
 
     if (signInError) {
-      setError('Email atau password salah');
+      setError(signInError);
       return;
     }
 
@@ -95,7 +96,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground hover:text-foreground"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -108,10 +109,11 @@ export default function LoginPage() {
           </form>
         </CardContent>
 
-        <div className="p-6 pt-0 text-center text-xs text-muted-foreground">
+        <div className="p-6 pt-0 text-center text-xs text-foreground">
           <p>© 2026 PPSU Kelurahan Cipinang</p>
         </div>
       </Card>
+      <Toaster />
     </div>
   );
 }

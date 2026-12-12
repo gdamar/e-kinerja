@@ -1,9 +1,10 @@
-import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { ROUTES, ROLE_CODES } from '@/lib/constants';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { RoleGate } from '@/components/shared/RoleGate';
+import { RouteErrorPage } from '@/components/shared/RouteErrorPage';
 
 // Lazy load pages for better performance
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'));
@@ -12,12 +13,17 @@ const TugasDetailPage = lazy(() => import('@/pages/TugasDetailPage'));
 const TugasEditPage = lazy(() => import('@/pages/TugasEditPage'));
 const TugasNewPage = lazy(() => import('@/pages/TugasNewPage'));
 const LaporanPage = lazy(() => import('@/pages/LaporanPage'));
+const LaporanNewPage = lazy(() => import('@/pages/LaporanNewPage'));
+const LaporanDetailPage = lazy(() => import('@/pages/LaporanDetailPage'));
+const LaporanConfigPage = lazy(() => import('@/pages/LaporanConfigPage'));
 const CutiListPage = lazy(() => import('@/pages/CutiListPage'));
 const CutiDetailPage = lazy(() => import('@/pages/CutiDetailPage'));
 const CutiAjuanPage = lazy(() => import('@/pages/CutiAjuanPage'));
 const CutiApprovalPage = lazy(() => import('@/pages/CutiApprovalPage'));
 const PenilaianListPage = lazy(() => import('@/pages/PenilaianListPage'));
 const PenilaianFormPage = lazy(() => import('@/pages/PenilaianFormPage'));
+const PenilaianBandingPage = lazy(() => import('@/pages/PenilaianBandingPage'));
+const PenilaianAjuBandingPage = lazy(() => import('@/pages/PenilaianAjuBandingPage'));
 const PetugasListPage = lazy(() => import('@/pages/PetugasListPage'));
 const PetugasFormPage = lazy(() => import('@/pages/PetugasFormPage'));
 const PetugasDetailPage = lazy(() => import('@/pages/PetugasDetailPage'));
@@ -38,6 +44,7 @@ export function createRouter() {
   return createBrowserRouter([
     {
       path: ROUTES.LOGIN,
+      errorElement: <RouteErrorPage fullScreen />,
       element: (
         <Suspense fallback={<LoadingFallback />}>
           <LoginPage />
@@ -47,7 +54,11 @@ export function createRouter() {
     {
       path: '/',
       element: <AppLayout />,
+      errorElement: <RouteErrorPage fullScreen />,
       children: [
+        {
+          errorElement: <RouteErrorPage />,
+          children: [
         {
           index: true,
           element: <Navigate to={ROUTES.DASHBOARD} replace />,
@@ -99,9 +110,51 @@ export function createRouter() {
         {
           path: ROUTES.LAPORAN,
           element: (
-            <Suspense fallback={<LoadingFallback />}>
-              <LaporanPage />
-            </Suspense>
+            <RoleGate roles={[ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <LaporanPage />
+              </Suspense>
+            </RoleGate>
+          ),
+        },
+        {
+          path: `${ROUTES.LAPORAN}/baru`,
+          element: (
+            <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <LaporanNewPage />
+              </Suspense>
+            </RoleGate>
+          ),
+        },
+        {
+          path: ROUTES.LAPORAN_EDIT,
+          element: (
+            <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <LaporanNewPage />
+              </Suspense>
+            </RoleGate>
+          ),
+        },
+        {
+          path: `${ROUTES.LAPORAN}/konfigurasi`,
+          element: (
+            <RoleGate roles={[ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <LaporanConfigPage />
+              </Suspense>
+            </RoleGate>
+          ),
+        },
+        {
+          path: `${ROUTES.LAPORAN}/:id`,
+          element: (
+            <RoleGate roles={[ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <LaporanDetailPage />
+              </Suspense>
+            </RoleGate>
           ),
         },
         {
@@ -165,6 +218,26 @@ export function createRouter() {
           ),
         },
         {
+          path: ROUTES.PENILAIAN_BANDING,
+          element: (
+            <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <PenilaianBandingPage />
+              </Suspense>
+            </RoleGate>
+          ),
+        },
+        {
+          path: ROUTES.PENILAIAN_AJU_BANDING,
+          element: (
+            <RoleGate roles={[ROLE_CODES.PETUGAS]}>
+              <Suspense fallback={<LoadingFallback />}>
+                <PenilaianAjuBandingPage />
+              </Suspense>
+            </RoleGate>
+          ),
+        },
+        {
           path: ROUTES.PETUGAS,
           element: (
             <RoleGate roles={[ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI]}>
@@ -221,6 +294,8 @@ export function createRouter() {
               </Suspense>
             </RoleGate>
           ),
+        },
+          ],
         },
       ],
     },

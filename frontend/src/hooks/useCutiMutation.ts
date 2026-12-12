@@ -64,16 +64,19 @@ export function useApproveCuti() {
       cutiId,
       operatorId,
       status,
+      catatanOperator,
     }: {
       cutiId: string;
       operatorId: string;
       status: 'Disetujui' | 'Tidak Disetujui';
+      catatanOperator?: string;
     }) => {
       const { error } = await supabase
         .from('cuti')
         .update({
           status_approval: status,
           approved_by: operatorId,
+          catatan_operator: catatanOperator?.trim() || null,
           updated_at: new Date().toISOString(),
         })
         .eq('id', cutiId);

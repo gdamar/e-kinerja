@@ -1,9 +1,8 @@
 import { MapPin } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { cn, formatDateShort, statusToVariant } from '@/lib/utils';
+import { formatDateShort, statusToVariant } from '@/lib/utils';
 import type { TugasHeader } from '@/types';
-import { STATUS_TUGAS } from '@/lib/constants';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/lib/constants';
 
@@ -24,11 +23,11 @@ export function TugasCard({ tugas, showPetugas = false }: TugasCardProps) {
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <h4 className="font-medium text-foreground truncate">{tugas.judul_tugas}</h4>
-            <div className="flex items-center gap-1 mt-1 text-sm text-muted-foreground">
+            <div className="flex items-center gap-1 mt-1 text-sm text-foreground">
               <MapPin className="h-3 w-3 shrink-0" />
               <span className="truncate">{tugas.alamat}</span>
             </div>
-            <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 mt-2 text-xs text-foreground">
               <span>{formatDateShort(tugas.tanggal_tugas)}</span>
               {showPetugas && tugas.petugas && (
                 <>

@@ -54,11 +54,11 @@ export function PenilaianCard({
         </div>
         {penilaian.petugas && (
           <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-foreground">
               {penilaian.petugas.nama_phl}
             </p>
             {penilaian.petugas.nik && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-foreground">
                 NIK: {penilaian.petugas.nik}
               </p>
             )}
@@ -107,7 +107,7 @@ export function PenilaianCard({
           <div className="pt-2 border-t">
             <div className="flex items-start gap-2">
               <FileText className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-              <p className="text-sm text-muted-foreground line-clamp-2">
+              <p className="text-sm text-foreground line-clamp-2">
                 {penilaian.catatan}
               </p>
             </div>
@@ -122,7 +122,7 @@ function ScoreItem({ label, value }: { label: string; value: number }) {
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-xs">
-        <span className="text-muted-foreground">{label}</span>
+        <span className="text-foreground">{label}</span>
         <span className="font-medium">{value.toFixed(0)}</span>
       </div>
       <Progress value={value} className="h-1.5" />

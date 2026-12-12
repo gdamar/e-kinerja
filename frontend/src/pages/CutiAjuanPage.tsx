@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, Calendar, Upload } from 'lucide-react';
+import { ArrowLeft, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -115,7 +115,7 @@ export default function CutiAjuanPage() {
   };
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       <Button variant="ghost" onClick={() => navigate(ROUTES.CUTI)}>
         <ArrowLeft className="h-4 w-4 mr-2" />
         Kembali
@@ -185,12 +185,12 @@ export default function CutiAjuanPage() {
             {duration > 0 && (
               <div className="bg-muted rounded-lg p-3 space-y-1">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Durasi:</span>
+                  <span className="text-foreground">Durasi:</span>
                   <span className="font-medium">{duration} hari</span>
                 </div>
                 {jenisCuti === JENIS_CUTI.TAHUNAN && kuota && (
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Sisa Kuota:</span>
+                    <span className="text-foreground">Sisa Kuota:</span>
                     <span className={exceedsQuota ? 'text-status-error font-medium' : 'font-medium'}>
                       {kuota.remaining - duration} hari
                     </span>
@@ -237,10 +237,10 @@ export default function CutiAjuanPage() {
                   ) : (
                     <>
                       <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-foreground">
                         Klik untuk upload dokumen
                       </p>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="text-xs text-foreground mt-1">
                         PDF, JPG, PNG (maks. 5MB)
                       </p>
                     </>

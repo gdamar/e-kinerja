@@ -167,7 +167,7 @@ export default function PetugasFormPage() {
   };
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       <Button variant="ghost" onClick={() => navigate(ROUTES.PETUGAS)}>
         <ArrowLeft className="h-4 w-4 mr-2" />
         Kembali
@@ -355,7 +355,7 @@ export default function PetugasFormPage() {
                 />
                 <span>Petugas aktif</span>
               </Label>
-              <p className="text-xs text-muted-foreground pl-6">
+              <p className="text-xs text-foreground pl-6">
                 Nonaktifkan petugas untuk menonaktifkan akses login
               </p>
             </div>

@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Autocomplete } from '@/components/ui/autocomplete';
 import {
   Select,
   SelectContent,
@@ -53,6 +54,7 @@ export default function AkunListPage() {
     password: '',
     id_petugas: '',
   });
+  const [petugasSearch, setPetugasSearch] = useState('');
 
   const hasActiveFilters = filters.role !== null || filters.status !== null;
 
@@ -125,6 +127,7 @@ export default function AkunListPage() {
       });
       setCreateDialogOpen(false);
       setCreateForm({ email: '', password: '', id_petugas: '' });
+      setPetugasSearch('');
     } catch (err: any) {
       toast({
         title: 'Gagal',
@@ -139,10 +142,17 @@ export default function AkunListPage() {
     (p) => !akunList?.some((u) => u.profile?.id === p.id)
   ) || [];
 
+  const petugasOptions = availablePetugas.map((petugas) => ({
+    value: petugas.id,
+    label: `${petugas.nama_phl} - ${petugas.email}`,
+    keywords: [petugas.nama_phl, petugas.email, petugas.nik].filter(Boolean),
+    data: petugas,
+  }));
+
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       <PageHeader
-        title="Manage Akun"
+        title="Manajemen Akun"
         description="Kelola akun autentikasi dan akses user"
         actions={
           <div className="flex gap-2">
@@ -153,7 +163,16 @@ export default function AkunListPage() {
               <Filter className="h-4 w-4 mr-2" />
               Filter
             </Button>
-            <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+            <Dialog
+              open={createDialogOpen}
+              onOpenChange={(open) => {
+                setCreateDialogOpen(open);
+                if (!open) {
+                  setPetugasSearch('');
+                  setCreateForm({ email: '', password: '', id_petugas: '' });
+                }
+              }}
+            >
               <DialogTrigger asChild>
                 <Button>
                   <Plus className="h-4 w-4 mr-2" />
@@ -194,26 +213,27 @@ export default function AkunListPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="petugas">Petugas</Label>
-                    <Select
-                      value={createForm.id_petugas}
-                      onValueChange={(v) =>
-                        setCreateForm((f) => ({ ...f, id_petugas: v }))
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Pilih petugas" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {availablePetugas.map((petugas) => (
-                          <SelectItem key={petugas.id} value={petugas.id}>
-                            {petugas.nama_phl} - {petugas.email}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Autocomplete
+                      id="petugas"
+                      value={petugasSearch}
+                      onValueChange={(val) => {
+                        setPetugasSearch(val);
+                        if (!val) {
+                          setCreateForm((f) => ({ ...f, id_petugas: '' }));
+                        }
+                      }}
+                      options={petugasOptions}
+                      onSelect={(option) => {
+                        setCreateForm((f) => ({ ...f, id_petugas: option.value }));
+                        setPetugasSearch(option.label);
+                      }}
+                      placeholder="Cari nama, NIK, atau email petugas..."
+                      emptyMessage="Petugas tidak ditemukan"
+                      modal
+                    />
                   </div>
                 </div>
-                <DialogFooter>
+                <DialogFooter className="gap-2 sm:gap-0">
                   <Button
                     variant="outline"
                     onClick={() => setCreateDialogOpen(false)}
@@ -355,7 +375,7 @@ export default function AkunListPage() {
       ) : (
         <div className="space-y-4">
           {/* Table Header */}
-          <div className="hidden md:grid grid-cols-12 gap-4 px-4 text-sm font-medium text-muted-foreground">
+          <div className="hidden md:grid grid-cols-12 gap-4 px-4 text-sm font-medium text-foreground">
             <div className="col-span-3">Email</div>
             <div className="col-span-2">Petugas</div>
             <div className="col-span-2">Role</div>
@@ -371,19 +391,19 @@ export default function AkunListPage() {
                 <CardContent className="p-4">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                     <div className="col-span-3">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Email:{' '}
                       </span>
                       <span className="font-medium">{user.email}</span>
                     </div>
                     <div className="col-span-2">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Petugas:{' '}
                       </span>
                       {user.profile?.nama_phl || '-'}
                     </div>
                     <div className="col-span-2">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Role:{' '}
                       </span>
                       <Badge
@@ -395,11 +415,15 @@ export default function AkunListPage() {
                               : 'success'
                         }
                       >
-                        {user.profile?.role?.nama_role || '-'}
+                        {user.profile?.role?.nama_role?.toLowerCase() === 'petugas' ? 'Petugas'
+                         : user.profile?.role?.nama_role?.toLowerCase() === 'operator' ? 'Operator'
+                         : user.profile?.role?.nama_role?.toLowerCase() === 'kepala_sesi' ? 'Kepala Seksi' 
+                         : '-'
+                        || '-'}
                       </Badge>
                     </div>
                     <div className="col-span-2">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Login:{' '}
                       </span>
                       {user.last_sign_in_at
@@ -407,7 +431,7 @@ export default function AkunListPage() {
                         : 'Belum pernah'}
                     </div>
                     <div className="col-span-1">
-                      <span className="text-xs text-muted-foreground md:hidden">
+                      <span className="text-xs text-foreground md:hidden">
                         Status:{' '}
                       </span>
                       <Badge variant={user.banned ? 'error' : 'success'}>
@@ -451,7 +475,7 @@ export default function AkunListPage() {
                               />
                             </div>
                           </div>
-                          <DialogFooter>
+                          <DialogFooter className="gap-2 sm:gap-0">
                             <Button
                               variant="outline"
                               onClick={() => {
@@ -505,7 +529,7 @@ function StatCard({
   return (
     <Card>
       <CardContent className="p-4">
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="text-sm text-foreground">{label}</p>
         <p className="text-2xl font-bold">{value}</p>
       </CardContent>
     </Card>

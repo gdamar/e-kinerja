@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClipboardList, CheckCircle2, Calendar, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,19 +12,38 @@ import { useDashboardStats } from '@/hooks/useDashboardStats';
 import { ROUTES } from '@/lib/constants';
 import { formatDateShort } from '@/lib/utils';
 import { TugasCard } from '@/components/features/tugas';
+import { OfflineStatusNotice } from '@/components/shared/OfflineStatusNotice';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { getJakartaDateKey } from '@/lib/offline-task-cache';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
 
-  // Fetch stats
   const { data: stats, isLoading: isLoadingStats } = useDashboardStats();
 
-  // Fetch today's tasks
-  const today = new Date().toISOString().split('T')[0];
-  const { data: todaysTugas, isLoading: isLoadingTugas } = useTugasList({
+  const today = useMemo(() => {
+    return getJakartaDateKey();
+  }, []);
+
+  const {
+    data: taskListResult,
+    isLoading: isLoadingTugas,
+  } = useTugasList({
     tanggal: today,
   });
+  const rawTodaysTugas = taskListResult?.items;
+  const isOnline = useOnlineStatus();
+  const isOffline = !isOnline || taskListResult?.source === 'cache';
+
+  const todaysTugas = useMemo(() => {
+    if (!rawTodaysTugas) return [];
+    return rawTodaysTugas.filter((tugas) => {
+      if (!tugas.tanggal_tugas) return false;
+      const taskDate = tugas.tanggal_tugas.split('T')[0].trim();
+      return taskDate === today;
+    });
+  }, [rawTodaysTugas, today]);
 
   const isPetugas = profile?.role?.nama_role === 'petugas';
   const isKepalasesi = profile?.role?.nama_role === 'kepala_sesi';
@@ -57,7 +77,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       <PageHeader
         title={`Selamat Datang, ${profile?.nama_phl?.split(' ')[0] || 'User'}`}
@@ -71,7 +91,7 @@ export default function DashboardPage() {
           return (
             <Card key={stat.title}>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
+                <CardTitle className="text-sm font-medium text-foreground">
                   {stat.title}
                 </CardTitle>
                 <Icon className={`h-4 w-4 ${stat.color}`} />
@@ -150,7 +170,7 @@ export default function DashboardPage() {
             Lihat Semua
           </Button>
         </div>
-
+        {isOffline && <OfflineStatusNotice />}
         {isLoadingTugas ? (
           <div className="space-y-3">
             <Skeleton className="h-24 rounded-lg" />

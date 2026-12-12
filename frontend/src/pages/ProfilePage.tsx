@@ -11,7 +11,7 @@ export default function ProfilePage() {
   const { profile, signOut } = useAuth();
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title="Profil"
         description="Informasi akun Anda"
@@ -33,27 +33,27 @@ export default function ProfilePage() {
 
           <div className="space-y-3">
             <div>
-              <p className="text-sm text-muted-foreground">Email</p>
+              <p className="text-sm text-foreground">Email</p>
               <p className="font-medium">{profile?.email}</p>
             </div>
 
             <div>
-              <p className="text-sm text-muted-foreground">Role</p>
+              <p className="text-sm text-foreground">Role</p>
               <p className="font-medium">{profile?.role?.nama_role || '-'}</p>
             </div>
 
             <div>
-              <p className="text-sm text-muted-foreground">NIK</p>
+              <p className="text-sm text-foreground">NIK</p>
               <p className="font-medium">{profile?.nik || '-'}</p>
             </div>
 
             <div>
-              <p className="text-sm text-muted-foreground">No. Telepon</p>
+              <p className="text-sm text-foreground">No. Telepon</p>
               <p className="font-medium">{profile?.no_telp || '-'}</p>
             </div>
 
             <div>
-              <p className="text-sm text-muted-foreground">Alamat</p>
+              <p className="text-sm text-foreground">Alamat</p>
               <p className="font-medium">{profile?.alamat || '-'}</p>
             </div>
           </div>

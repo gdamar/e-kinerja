@@ -1,5 +1,5 @@
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import type { LatLngExpression, Icon } from 'leaflet';
+import type { LatLngExpression } from 'leaflet';
 import { useMemo } from 'react';
 import { MapPin } from 'lucide-react';
 import L from 'leaflet';
@@ -37,19 +37,6 @@ export function LaporanMap({ coordinates, height = '300px', center }: LaporanMap
     return [avgLat, avgLng];
   }, [coordinates, center]);
 
-  const getMarkerColor = (status: string): string => {
-    switch (status) {
-      case 'Selesai':
-        return '#22C55E'; // green
-      case 'Proses':
-        return '#F59E0B'; // amber
-      case 'Menunggu':
-        return '#78716C'; // gray
-      default:
-        return '#0F766E'; // primary
-    }
-  };
-
   return (
     <div className="rounded-lg overflow-hidden border" style={{ height }}>
       <MapContainer
@@ -86,7 +73,7 @@ export function LaporanMapPlaceholder({ height = '200px' }: { height?: string })
       className="rounded-lg overflow-hidden border bg-muted flex items-center justify-center"
       style={{ height }}
     >
-      <div className="text-center text-muted-foreground">
+      <div className="text-center text-foreground">
         <MapPin className="h-8 w-8 mx-auto mb-2" />
         <p className="text-sm">Peta lokasi tugas</p>
       </div>

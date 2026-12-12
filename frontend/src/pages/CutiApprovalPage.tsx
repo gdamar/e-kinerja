@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -6,38 +7,29 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCutiList } from '@/hooks/useCutiList';
-import { useApproveCuti } from '@/hooks/useCutiMutation';
-import { CutiCard } from '@/components/features/cuti';
+import { CutiCard, ModalApprovalCuti, type CutiApprovalAction } from '@/components/features/cuti';
 import { ROUTES, STATUS_APPROVAL } from '@/lib/constants';
-import { useAuth } from '@/context/AuthContext';
+import type { Cuti } from '@/types';
 
 export default function CutiApprovalPage() {
   const navigate = useNavigate();
-  const { profile } = useAuth();
 
   const { data: pendingCuti, isLoading } = useCutiList(STATUS_APPROVAL.MENUNGGU);
-  const { mutate: approveCuti, isPending: isApproving } = useApproveCuti();
+  const [selectedCuti, setSelectedCuti] = useState<Cuti | null>(null);
+  const [approvalAction, setApprovalAction] = useState<CutiApprovalAction | null>(null);
 
-  const handleApprove = (cutiId: string) => {
-    if (!profile?.id) return;
-    approveCuti({
-      cutiId,
-      operatorId: profile.id,
-      status: 'Disetujui',
-    });
+  const openApprovalModal = (cuti: Cuti, action: CutiApprovalAction) => {
+    setSelectedCuti(cuti);
+    setApprovalAction(action);
   };
 
-  const handleReject = (cutiId: string) => {
-    if (!profile?.id) return;
-    approveCuti({
-      cutiId,
-      operatorId: profile.id,
-      status: 'Tidak Disetujui',
-    });
+  const closeApprovalModal = () => {
+    setSelectedCuti(null);
+    setApprovalAction(null);
   };
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       <Button variant="ghost" onClick={() => navigate(ROUTES.CUTI)}>
         <ArrowLeft className="h-4 w-4 mr-2" />
         Kembali
@@ -70,13 +62,20 @@ export default function CutiApprovalPage() {
               key={cuti.id}
               cuti={cuti}
               showPetugas
-              onApprove={handleApprove}
-              onReject={handleReject}
-              isApproving={isApproving}
+              onApprove={() => openApprovalModal(cuti, 'Disetujui')}
+              onReject={() => openApprovalModal(cuti, 'Tidak Disetujui')}
+              onClick={() => navigate(ROUTES.CUTI_DETAIL.replace(':id', cuti.id))}
             />
           ))}
         </div>
       )}
+
+      <ModalApprovalCuti
+        cuti={selectedCuti}
+        action={approvalAction}
+        isOpen={Boolean(selectedCuti && approvalAction)}
+        onClose={closeApprovalModal}
+      />
     </div>
   );
 }

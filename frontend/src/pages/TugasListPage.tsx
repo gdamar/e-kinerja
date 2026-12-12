@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Plus, Filter, ClipboardList, Pencil, Trash2 } from 'lucide-react';
+import { Search, Plus, Filter, Pencil, Trash2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTugasList } from '@/hooks/useTugasList';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useDeleteTugas } from '@/hooks/useTugasMutation';
 import { RoleGate } from '@/components/shared/RoleGate';
 import { ROUTES, STATUS_TUGAS, ROLE_CODES } from '@/lib/constants';
@@ -18,7 +19,13 @@ import { formatDate } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import type { StatusTugas } from '@/types';
-
+import { OfflineTaskDataUnavailableError } from '@/lib/offline-task-cache';
+import { OfflineStatusNotice } from '@/components/shared/OfflineStatusNotice';
+/* 
+ *BUG: Card list tugas overlap sama bottom navbar
+ *BUG: Hasil search belum ke filter
+  BUG: Daftar tugas belum difilter berdasarkan petugas yang diassign
+ * */
 export default function TugasListPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
@@ -37,10 +44,18 @@ export default function TugasListPage() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const { data: tugas, isLoading } = useTugasList({
+  const {
+    data: tugasResult,
+    isLoading,
+    error,
+    refetch,
+  } = useTugasList({
     search: debouncedSearch || undefined,
     status: statusFilter || undefined,
   });
+  const isOnline = useOnlineStatus();
+  const tugas = tugasResult?.items;
+  const isOffline = !isOnline || tugasResult?.source === 'cache';
 
   // Group by date
   const groupedTugas = tugas?.reduce((acc, t) => {
@@ -53,7 +68,7 @@ export default function TugasListPage() {
   const isOperator = profile?.role?.role_code === ROLE_CODES.OPERATOR || profile?.role?.role_code === ROLE_CODES.KEPALA_SESI;
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title="Daftar Tugas"
         actions={
@@ -93,6 +108,8 @@ export default function TugasListPage() {
         </CardContent>
       </Card>
 
+      {isOffline && <OfflineStatusNotice />}
+
       {/* Task List */}
       {isLoading ? (
         <div className="space-y-4">
@@ -100,6 +117,19 @@ export default function TugasListPage() {
             <Skeleton key={i} className="h-24 rounded-lg" />
           ))}
         </div>
+      ) : error ? (
+        <Card>
+          <CardContent className="p-6 text-center">
+            <p className="text-sm text-foreground">
+              {error instanceof OfflineTaskDataUnavailableError
+                ? 'Daftar tugas belum tersimpan untuk akses offline. Buka halaman ini saat online terlebih dahulu.'
+                : 'Gagal memuat tugas. Periksa koneksi atau layanan backend, lalu coba lagi.'}
+            </p>
+            <Button className="mt-4" variant="outline" onClick={() => void refetch()}>
+              Coba Lagi
+            </Button>
+          </CardContent>
+        </Card>
       ) : !tugas?.length ? (
         <Card>
           <CardContent className="p-8">
@@ -122,22 +152,25 @@ export default function TugasListPage() {
         <div className="space-y-6">
           {Object.entries(groupedTugas || {}).map(([date, tasks]) => (
             <div key={date}>
-              <h3 className="text-sm font-medium text-muted-foreground mb-2">
+              <h3 className="text-sm font-medium text-foreground mb-2">
                 {formatDate(date)}
               </h3>
               <div className="space-y-3">
                 {tasks.map((t) => (
-                  <Card key={t.id}>
+                  <Card
+                    key={t.id}
+                    className="cursor-pointer hover:border-primary/50 transition-colors group"
+                    onClick={() => navigate(ROUTES.TUGAS_DETAIL.replace(':id', t.id))}
+                  >
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between gap-3">
-                        <div
-                          className="flex-1 min-w-0 cursor-pointer"
-                          onClick={() => navigate(ROUTES.TUGAS_DETAIL.replace(':id', t.id))}
-                        >
-                          <h4 className="font-medium text-foreground truncate">{t.judul_tugas}</h4>
-                          <p className="text-sm text-muted-foreground truncate">{t.alamat}</p>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium text-foreground truncate group-hover:text-primary transition-colors">
+                            {t.judul_tugas}
+                          </h4>
+                          <p className="text-sm text-foreground truncate">{t.alamat}</p>
                           {isOperator && t.petugas && (
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="text-xs text-foreground mt-1">
                               Petugas: {t.petugas.nama_phl}
                             </p>
                           )}

@@ -1,32 +1,55 @@
-import React from 'react';
+import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider } from 'react-router-dom';
-import { AuthProvider } from '@/context/AuthContext';
-import { createRouter } from '@/routes';
 import '@/index.css';
 
-// Create a client
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      gcTime: 1000 * 60 * 30, // 30 minutes (previously cacheTime)
-      retry: 1,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
+function StartupError({
+  title,
+  message,
+  showRetry = false,
+}: {
+  title: string;
+  message: string;
+  showRetry?: boolean;
+}) {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-background p-4">
+      <section
+        className="w-full max-w-lg rounded-lg border bg-card p-6 text-center shadow-sm"
+        role="alert"
+      >
+        <h1 className="mb-2 text-xl font-semibold">{title}</h1>
+        <p className="text-sm text-foreground">{message}</p>
+        {showRetry && (
+          <button
+            type="button"
+            className="mt-5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+            onClick={() => window.location.reload()}
+          >
+            Muat ulang aplikasi
+          </button>
+        )}
+      </section>
+    </main>
+  );
+}
 
-// Create router
-const router = createRouter();
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error('Root element was not found.');
+}
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </QueryClientProvider>
-  </React.StrictMode>
-);
+const root = ReactDOM.createRoot(rootElement);
+void import('@/app-bootstrap')
+  .then(({ mountApplication }) => mountApplication(root))
+  .catch((error: unknown) => {
+    console.error('Application startup failed:', error);
+    root.render(
+      <StrictMode>
+        <StartupError
+          title="Aplikasi gagal dimulai"
+          message="Aplikasi tidak dapat dimuat. Muat ulang halaman untuk mencoba kembali."
+          showRetry
+        />
+      </StrictMode>
+    );
+  });

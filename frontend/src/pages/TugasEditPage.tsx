@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ArrowLeft, X, Plus, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -23,11 +22,26 @@ import { usePetugasList } from '@/hooks/usePetugasList';
 import { ROUTES } from '@/lib/constants';
 import { useToast } from '@/hooks/useToast';
 import { cn } from '@/lib/utils';
+import { TaskLocationPicker } from '@/components/features/tugas/TaskLocationPicker';
+import { SingleImagePicker } from '@/components/shared/SingleImagePicker';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { KODE_PEKERJAAN_OPTIONS } from '@/lib/constants';
+import type { KodePekerjaan } from '@/types';
 
 const schema = z.object({
   judul_tugas: z.string().min(1, 'Judul wajib diisi'),
   alamat: z.string().min(1, 'Alamat wajib diisi'),
+  latitude: z.number().nullable().optional(),
+  longitude: z.number().nullable().optional(),
   tanggal_tugas: z.string().min(1, 'Tanggal wajib diisi'),
+  kode: z.enum(['1', '2', '3', '4', '5', '6']).optional(),
+  sumber_informasi: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -48,13 +62,21 @@ export default function TugasEditPage() {
   const [selectedPetugas, setSelectedPetugas] = useState<PetugasOption[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [kondisiLapanganFile, setKondisiLapanganFile] = useState<File | null>(null);
+  const [kondisiLapanganUrl, setKondisiLapanganUrl] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
     reset,
   } = useForm<FormData>();
+
+  const watchAlamat = watch('alamat');
+  const watchLatitude = watch('latitude');
+  const watchLongitude = watch('longitude');
 
   // Reset form when tugas data is loaded
   useEffect(() => {
@@ -62,8 +84,13 @@ export default function TugasEditPage() {
       reset({
         judul_tugas: tugasData.judul_tugas,
         alamat: tugasData.alamat,
+        latitude: tugasData.latitude ?? null,
+        longitude: tugasData.longitude ?? null,
         tanggal_tugas: tugasData.tanggal_tugas,
+        kode: tugasData.kode ?? undefined,
+        sumber_informasi: tugasData.sumber_informasi ?? '',
       });
+      setKondisiLapanganUrl(tugasData.kondisi_lapangan_url ?? null);
 
       // Set selected petugas from junction table
       const allPetugasIds = tugasData.junctionPetugas;
@@ -106,6 +133,8 @@ export default function TugasEditPage() {
         data: {
           ...data,
           id_petugas: selectedPetugas.map((p) => p.id),
+          kondisi_lapangan_file: kondisiLapanganFile,
+          kondisi_lapangan_url: kondisiLapanganUrl,
         },
       });
       toast({
@@ -141,7 +170,7 @@ export default function TugasEditPage() {
         </Button>
         <Card className="mt-4">
           <CardContent className="p-6 text-center">
-            <p className="text-muted-foreground">Tugas tidak ditemukan</p>
+            <p className="text-foreground">Tugas tidak ditemukan</p>
           </CardContent>
         </Card>
       </div>
@@ -149,7 +178,7 @@ export default function TugasEditPage() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
+    <div className="space-y-6">
       <Button variant="ghost" onClick={() => navigate(ROUTES.TUGAS)}>
         <ArrowLeft className="h-4 w-4 mr-2" />
         Kembali
@@ -186,7 +215,7 @@ export default function TugasEditPage() {
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
                   <Button type="button" variant="outline" className="w-full justify-between">
-                    <span className="text-muted-foreground">
+                    <span className="text-foreground">
                       {selectedPetugas.length === 0
                         ? 'Pilih petugas'
                         : `${selectedPetugas.length} petugas dipilih`}
@@ -223,7 +252,7 @@ export default function TugasEditPage() {
                             <div>
                               <p className="font-medium">{petugas.nama_phl}</p>
                               {petugas.nik && (
-                                <p className="text-sm text-muted-foreground">
+                                <p className="text-sm text-foreground">
                                   NIK: {petugas.nik}
                                 </p>
                               )}
@@ -270,14 +299,18 @@ export default function TugasEditPage() {
               />
             </div>
 
-            {/* Alamat */}
+            {/* Alamat & Geotagging Location Picker */}
             <div className="space-y-2">
-              <Label htmlFor="alamat">Alamat / Lokasi</Label>
-              <Input
-                id="alamat"
-                placeholder="Contoh: jalan Melati No. 5, RT 03"
+              <TaskLocationPicker
+                value={watchAlamat || ''}
+                latitude={watchLatitude}
+                longitude={watchLongitude}
                 error={errors.alamat?.message}
-                {...register('alamat')}
+                onChange={({ alamat, latitude, longitude }) => {
+                  setValue('alamat', alamat, { shouldValidate: true });
+                  setValue('latitude', latitude);
+                  setValue('longitude', longitude);
+                }}
               />
             </div>
 
@@ -291,6 +324,46 @@ export default function TugasEditPage() {
                 {...register('tanggal_tugas')}
               />
             </div>
+
+            {/* Kode Jenis Pekerjaan */}
+            <div className="space-y-2">
+              <Label>Kode Jenis Pekerjaan</Label>
+              <Select
+                value={watch('kode') ?? ''}
+                onValueChange={(val) => setValue('kode', val as KodePekerjaan)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Pilih kode pekerjaan (1–6)" />
+                </SelectTrigger>
+                <SelectContent>
+                  {KODE_PEKERJAAN_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Sumber Informasi */}
+            <div className="space-y-2">
+              <Label htmlFor="sumber_informasi">Sumber Informasi</Label>
+              <Input
+                id="sumber_informasi"
+                placeholder="Contoh: Disposisi Pimpinan, Aduan Warga (JAKI/CRM)"
+                {...register('sumber_informasi')}
+              />
+            </div>
+
+            {/* Kondisi Lapangan */}
+            <SingleImagePicker
+              label="Foto Kondisi Lapangan (Opsional)"
+              valueUrl={kondisiLapanganUrl}
+              file={kondisiLapanganFile}
+              onChangeFile={setKondisiLapanganFile}
+              onRemoveExisting={() => setKondisiLapanganUrl(null)}
+              maxSizeMb={2}
+            />
 
             {/* Submit */}
             <Button

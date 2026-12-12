@@ -8,9 +8,9 @@ interface TahapanProgressProps {
 }
 
 const stages: { key: TahapanTugas; label: string }[] = [
-  { key: 'Before', label: 'Before' },
-  { key: 'Ongoing', label: 'Ongoing' },
-  { key: 'Finished', label: 'Finished' },
+  { key: 'Sebelum pengerjaan', label: 'Sebelum pengerjaan' },
+  { key: 'Dalam pengerjaan', label: 'Dalam pengerjaan' },
+  { key: 'Setelah pengerjaan', label: 'Setelah pengerjaan' },
 ];
 
 export function TahapanProgress({ completedTahapan }: TahapanProgressProps) {
@@ -37,7 +37,7 @@ export function TahapanProgress({ completedTahapan }: TahapanProgressProps) {
                   'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors',
                   status === 'completed' && 'bg-status-success text-white',
                   status === 'current' && 'bg-primary text-primary-foreground ring-4 ring-primary/30',
-                  status === 'pending' && 'bg-muted text-muted-foreground'
+                  status === 'pending' && 'bg-muted text-foreground'
                 )}
               >
                 {status === 'completed' ? (
@@ -52,7 +52,7 @@ export function TahapanProgress({ completedTahapan }: TahapanProgressProps) {
                   'mt-1 text-xs font-medium',
                   status === 'completed' && 'text-status-success',
                   status === 'current' && 'text-primary',
-                  status === 'pending' && 'text-muted-foreground'
+                  status === 'pending' && 'text-foreground'
                 )}
               >
                 {stage.label}
