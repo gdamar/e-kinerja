@@ -8,6 +8,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary/10 text-primary',
+        secondary:'bg-secondary text-secondary-foreground [a]:hover:bg-secondary',
         success: 'bg-status-success-bg text-status-success',
         warning: 'bg-status-warning-bg text-status-warning',
         error: 'bg-status-error-bg text-status-error',

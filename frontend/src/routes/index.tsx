@@ -13,7 +13,7 @@ const TugasDetailPage = lazy(() => import('@/pages/TugasDetailPage'));
 const TugasEditPage = lazy(() => import('@/pages/TugasEditPage'));
 const TugasNewPage = lazy(() => import('@/pages/TugasNewPage'));
 const LaporanPage = lazy(() => import('@/pages/LaporanPage'));
-const LaporanNewPage = lazy(() => import('@/pages/LaporanNewPage'));
+const LaporanFormPage = lazy(() => import('@/pages/LaporanFormPage'));
 const LaporanDetailPage = lazy(() => import('@/pages/LaporanDetailPage'));
 const LaporanConfigPage = lazy(() => import('@/pages/LaporanConfigPage'));
 const CutiListPage = lazy(() => import('@/pages/CutiListPage'));
@@ -122,7 +122,7 @@ export function createRouter() {
           element: (
             <RoleGate roles={[ROLE_CODES.OPERATOR]}>
               <Suspense fallback={<LoadingFallback />}>
-                <LaporanNewPage />
+                <LaporanFormPage />
               </Suspense>
             </RoleGate>
           ),
@@ -132,7 +132,7 @@ export function createRouter() {
           element: (
             <RoleGate roles={[ROLE_CODES.OPERATOR]}>
               <Suspense fallback={<LoadingFallback />}>
-                <LaporanNewPage />
+                <LaporanFormPage />
               </Suspense>
             </RoleGate>
           ),

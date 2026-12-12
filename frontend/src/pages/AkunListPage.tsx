@@ -412,14 +412,15 @@ export default function AkunListPage() {
                             ? 'info'
                             : user.profile?.role?.nama_role?.toLowerCase() === 'operator'
                               ? 'warning'
-                              : 'success'
+                            : user.profile?.role?.nama_role?.toLowerCase() === 'operator'
+                              ? 'success'
+                            : 'outline'
                         }
                       >
                         {user.profile?.role?.nama_role?.toLowerCase() === 'petugas' ? 'Petugas'
                          : user.profile?.role?.nama_role?.toLowerCase() === 'operator' ? 'Operator'
                          : user.profile?.role?.nama_role?.toLowerCase() === 'kepala_sesi' ? 'Kepala Seksi' 
-                         : '-'
-                        || '-'}
+                         : '-'}
                       </Badge>
                     </div>
                     <div className="col-span-2">
