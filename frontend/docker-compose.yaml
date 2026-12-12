@@ -1,7 +1,8 @@
 services:
   app:
+    image: ekinerja:1.0
     build:
-      context: ./client
+      context: .
       dockerfile: Dockerfile
       args:
         VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}

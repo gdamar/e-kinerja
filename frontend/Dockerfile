@@ -1,4 +1,4 @@
-FROM node:alpine as builder
+FROM node:alpine AS builder
 # Set the working directory
 WORKDIR /app/client
 # Copy package.json and package-lock.json to the working directory
