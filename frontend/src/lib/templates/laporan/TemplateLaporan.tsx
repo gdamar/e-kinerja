@@ -236,7 +236,6 @@ function LaporanPdfDocument({ data }: { data: PreloadedLaporanData }) {
   return (
     <Document>
       <Page size="A4" orientation="landscape" style={styles.page}>
-        {/* <Text style={styles.formatLabel}>{isHarian ? 'FORMAT 1' : 'FORMAT 2'}</Text> */}
 
         <Text style={styles.title}>
           {isHarian
@@ -403,22 +402,6 @@ function LaporanPdfDocument({ data }: { data: PreloadedLaporanData }) {
             <Text>NIP. {templateConfig?.nip_lurah || '....................'}</Text>
           </View>
         </View>
-
-        {/* <View style={styles.notesSection}> */}
-        {/*   <Text style={styles.notesTitle}>Keterangan:</Text> */}
-        {/*   <Text>1. Nomor urut.</Text> */}
-        {/*   <Text> */}
-        {/*     2. {isHarian ? 'Sumber informasi (Survei, Laporan masyarakat, JAKI/CRM, Koordinasi PD, Disposisi pimpinan).' : 'Hari.'} */}
-        {/*   </Text> */}
-        {/*   <Text> */}
-        {/*     3. {isHarian ? 'Kondisi Lapangan: Gambaran kondisi yang dilaporkan.' : 'Tanggal.'} */}
-        {/*   </Text> */}
-        {/*   <Text> */}
-        {/*     4. Penanganan (Pekerjaan PPSU Tingkat Kelurahan): Pekerjaan/Aktivitas PPSU terhadap Kondisi Lapangan. */}
-        {/*   </Text> */}
-        {/*   <Text>5. Lokasi: Objek dari jalan, gang, Kelurahan, Kecamatan, Kota/Kabupaten Administrasi.</Text> */}
-        {/*   <Text>6. Progres pekerjaan: Progres pekerjaan secara harian.</Text> */}
-        {/* </View> */}
       </Page>
     </Document>
   );
