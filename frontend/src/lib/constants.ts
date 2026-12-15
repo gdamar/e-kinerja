@@ -70,7 +70,7 @@ export const STATUS_BANDING = {
 
 export const KUOTA_CUTI_TAHUNAN = 12;
 
-export const MAX_RADIUS_TUGAS_METER = 100;
+export const MAX_RADIUS_TUGAS_METER = 2700;
 
 export const MAX_FOTO_PER_LOG = 3;
 export const MIN_FOTO_PER_LOG = 1;

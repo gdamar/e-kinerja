@@ -5,16 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import { MapPin, Navigation } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Autocomplete, type AutocompleteOption } from '@/components/ui/autocomplete';
-import L from 'leaflet';
-
-// Fix Leaflet marker icons in bundle
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-});
+import { targetMarkerIcon, reverseGeocode } from '@/lib/leaflet';
 
 interface NominatimSearchResult {
   place_id: number;
@@ -148,20 +139,15 @@ export function TaskLocationPicker({
   const handleMapClick = async (lat: number, lng: number) => {
     if (disabled) return;
     try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
-      );
-      if (res.ok) {
-        const data = await res.json();
-        const address = data.display_name || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        setQuery(address);
-        onChange({
-          alamat: address,
-          latitude: lat,
-          longitude: lng,
-        });
-        return;
-      }
+      const displayName = await reverseGeocode(lat, lng);
+      const address = displayName || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      setQuery(address);
+      onChange({
+        alamat: address,
+        latitude: lat,
+        longitude: lng,
+      });
+      return;
     } catch (err) {
       console.error('Reverse geocode error:', err);
     }
@@ -251,6 +237,7 @@ export function TaskLocationPicker({
               <>
                 <Marker
                   position={markerPosition}
+                  icon={targetMarkerIcon}
                   draggable={!disabled}
                   eventHandlers={{
                     dragend: (e) => {

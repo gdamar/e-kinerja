@@ -3,49 +3,10 @@ import { MapPin, RefreshCw, AlertCircle, Map } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet';
+import * as L from 'leaflet';
 import type { LatLngExpression } from 'leaflet';
-import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-
-// Fix default marker icon issue with webpack/vite
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-});
-
-// Custom Icons for distinct differentiation
-// Blue marker icon for Petugas (Current GPS)
-const petugasMarkerIcon = L.divIcon({
-  className: 'custom-petugas-marker',
-  html: `
-    <div style="position: relative; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">
-        <path fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
-      </svg>
-    </div>
-  `,
-  iconSize: [32, 32],
-  iconAnchor: [16, 32],
-  popupAnchor: [0, -32],
-});
-
-// Red / Amber marker icon for Target Penugasan
-const targetMarkerIcon = L.divIcon({
-  className: 'custom-target-marker',
-  html: `
-    <div style="position: relative; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">
-        <path fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
-      </svg>
-    </div>
-  `,
-  iconSize: [32, 32],
-  iconAnchor: [16, 32],
-  popupAnchor: [0, -32],
-});
+import { petugasMarkerIcon, targetMarkerIcon, reverseGeocode } from '@/lib/leaflet';
 
 // Helper component to auto-fit bounds when both positions exist
 function MapBoundsUpdater({
@@ -92,19 +53,6 @@ interface LocationPickerProps {
   targetRadiusMeter?: number;
 }
 
-interface GeocodingResult {
-  display_name: string;
-  address?: {
-    road?: string;
-    neighborhood?: string;
-    suburb?: string;
-    city?: string;
-    regency?: string;
-    province?: string;
-    country?: string;
-  };
-}
-
 export function LocationPicker({
   latitude,
   longitude,
@@ -131,12 +79,11 @@ export function LocationPicker({
     }
     const fetchTarget = async () => {
       try {
-        const resp = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${targetLocation.latitude}&lon=${targetLocation.longitude}`
+        const displayName = await reverseGeocode(
+          targetLocation.latitude!,
+          targetLocation.longitude!
         );
-        if (!resp.ok) throw new Error('Geocoding failed');
-        const data: GeocodingResult = await resp.json();
-        setTargetAddress(data.display_name);
+        setTargetAddress(displayName);
       } catch (e) {
         console.error('Target reverse geocoding error:', e);
         setTargetAddress(null);
@@ -154,12 +101,8 @@ export function LocationPicker({
     const fetchAddress = async () => {
       setGeocoding(true);
       try {
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
-        );
-        if (!response.ok) throw new Error('Geocoding failed');
-        const data: GeocodingResult = await response.json();
-        setAddress(data.display_name);
+        const displayName = await reverseGeocode(latitude!, longitude!);
+        setAddress(displayName);
       } catch (err) {
         console.error('Reverse geocoding error:', err);
         setAddress(null);

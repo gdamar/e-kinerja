@@ -7,6 +7,7 @@ import {
   StyleSheet,
   pdf,
 } from '@react-pdf/renderer';
+import {normalizeFotoUrls} from '@/lib/templates/laporan/utils'
 import { KODE_PEKERJAAN_OPTIONS } from '@/lib/constants';
 import type { KodePekerjaan, LaporanHeader, LaporanTemplateConfig } from '@/types';
 
@@ -35,22 +36,6 @@ export async function fetchImageAsDataUrl(
   }
 }
 
-export function normalizeFotoUrls(
-  fotoProsesUrl: string[] | string | null | undefined
-): string[] {
-  if (!fotoProsesUrl) return [];
-  if (Array.isArray(fotoProsesUrl)) return fotoProsesUrl.filter(Boolean);
-  if (typeof fotoProsesUrl === 'string') {
-    try {
-      const parsed = JSON.parse(fotoProsesUrl);
-      if (Array.isArray(parsed)) return parsed.filter(Boolean);
-    } catch {
-      return [fotoProsesUrl];
-    }
-    return [fotoProsesUrl];
-  }
-  return [];
-}
 
 interface PreloadedItem {
   id: string;
