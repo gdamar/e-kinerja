@@ -4,9 +4,11 @@ import {
   CheckCircle2,
   Eye,
   FileText,
+  MoreHorizontal,
   Pencil,
   Plus,
   Settings,
+  Trash2,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,6 +25,14 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import {
   Tooltip,
   TooltipContent,
@@ -41,6 +51,7 @@ import { RoleGate } from '@/components/shared/RoleGate';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   useApproveLaporan,
+  useDeleteLaporan,
   useLaporanList,
 } from '@/hooks/useLaporan';
 import { useAuth } from '@/context/AuthContext';
@@ -55,12 +66,19 @@ export default function LaporanPage() {
   const { toast } = useToast();
   const [jenisFilter, setJenisFilter] = useState<JenisLaporan | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<StatusLaporan | 'all'>('all');
+  const [openActionId, setOpenActionId] = useState<string | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [laporanToDelete, setLaporanToDelete] = useState<{
+    id: string;
+    label: string;
+  } | null>(null);
 
   const { data: laporanList, isLoading } = useLaporanList({
     jenis: jenisFilter,
     status: statusFilter,
   });
   const approveLaporan = useApproveLaporan();
+  const deleteLaporan = useDeleteLaporan();
 
   const handleApprove = async (laporanId: string) => {
     if (!profile?.id) return;
@@ -237,64 +255,105 @@ export default function LaporanPage() {
                             </Badge>
                           </TableCell>
                           <TableCell className="py-3">
-                            <div className="flex items-center justify-center gap-1">
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8 p-0"
-                                    aria-label="Lihat Detail Laporan"
-                                    onClick={() =>
-                                      navigate(`${ROUTES.LAPORAN}/${item.id}`)
-                                    }
-                                  >
-                                    <Eye className="h-4 w-4" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>Lihat Detail & PDF</TooltipContent>
-                              </Tooltip>
-
-                              {item.status === 'menunggu' && (
-                                <RoleGate roles={[ROLE_CODES.OPERATOR]}>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
+                            <div className="flex items-center justify-center">
+                              <Popover
+                                open={openActionId === item.id}
+                                onOpenChange={(open) =>
+                                  setOpenActionId(open ? item.id : null)
+                                }
+                              >
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <PopoverTrigger asChild>
                                       <Button
                                         variant="ghost"
                                         size="icon"
                                         className="h-8 w-8 p-0"
-                                        aria-label="Edit Laporan"
-                                        onClick={() =>
-                                          navigate(`${ROUTES.LAPORAN}/edit/${item.id}`)
-                                        }
+                                        aria-label="Aksi Laporan"
                                       >
-                                        <Pencil className="h-4 w-4" />
+                                        <MoreHorizontal className="h-4 w-4" />
                                       </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>Edit Laporan</TooltipContent>
-                                  </Tooltip>
-                                </RoleGate>
-                              )}
+                                    </PopoverTrigger>
+                                  </TooltipTrigger>
+                                  <TooltipContent>Aksi Laporan</TooltipContent>
+                                </Tooltip>
+                                <PopoverContent align="end" className="w-48 p-1.5">
+                                  <div className="grid gap-1">
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      className="justify-start"
+                                      onClick={() => {
+                                        setOpenActionId(null);
+                                        navigate(`${ROUTES.LAPORAN}/${item.id}`);
+                                      }}
+                                    >
+                                      <Eye className="mr-2 h-4 w-4" />
+                                      Lihat Detail &amp; PDF
+                                    </Button>
 
-                              {item.status === 'menunggu' && (
-                                <RoleGate roles={[ROLE_CODES.KEPALA_SESI]}>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 p-0 text-emerald-600 hover:text-emerald-700"
-                                        aria-label="Setujui Laporan"
-                                        disabled={approveLaporan.isPending}
-                                        onClick={() => handleApprove(item.id)}
-                                      >
-                                        <CheckCircle2 className="h-4 w-4" />
-                                      </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>Setujui Laporan</TooltipContent>
-                                  </Tooltip>
-                                </RoleGate>
-                              )}
+                                    {item.status === 'menunggu' && (
+                                      <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          className="justify-start"
+                                          onClick={() => {
+                                            setOpenActionId(null);
+                                            navigate(`${ROUTES.LAPORAN}/edit/${item.id}`);
+                                          }}
+                                        >
+                                          <Pencil className="mr-2 h-4 w-4" />
+                                          Edit Laporan
+                                        </Button>
+                                      </RoleGate>
+                                    )}
+
+                                    {item.status === 'menunggu' && (
+                                      <RoleGate roles={[ROLE_CODES.KEPALA_SESI]}>
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          className="justify-start text-emerald-600 hover:text-emerald-700"
+                                          disabled={approveLaporan.isPending}
+                                          onClick={() => {
+                                            setOpenActionId(null);
+                                            void handleApprove(item.id);
+                                          }}
+                                        >
+                                          <CheckCircle2 className="mr-2 h-4 w-4" />
+                                          Setujui Laporan
+                                        </Button>
+                                      </RoleGate>
+                                    )}
+
+                                    {item.status === 'menunggu' && (
+                                      <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          className="justify-start text-status-error hover:text-status-error"
+                                          onClick={() => {
+                                            const jenisLabel =
+                                              item.jenis_laporan === 'trimester'
+                                                ? '3 Bulanan'
+                                                : 'Harian';
+                                            setOpenActionId(null);
+                                            setLaporanToDelete({
+                                              id: item.id,
+                                              label: `${jenisLabel} (${formatDate(item.tanggal_laporan)})`,
+                                            });
+                                            setDeleteDialogOpen(true);
+                                          }}
+                                        >
+                                          <Trash2 className="mr-2 h-4 w-4" />
+                                          Hapus Laporan
+                                        </Button>
+                                      </RoleGate>
+                                    )}
+                                  </div>
+                                </PopoverContent>
+                              </Popover>
                             </div>
                           </TableCell>
                         </TableRow>
@@ -307,6 +366,48 @@ export default function LaporanPage() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Hapus Laporan</DialogTitle>
+            <DialogDescription>
+              Apakah Anda yakin ingin menghapus laporan {laporanToDelete?.label}?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+              Batal
+            </Button>
+            <Button
+              variant="destructive"
+              isLoading={deleteLaporan.isPending}
+              onClick={() => {
+                if (!laporanToDelete) return;
+                deleteLaporan.mutate(laporanToDelete.id, {
+                  onSuccess: () => {
+                    toast({
+                      title: 'Berhasil',
+                      description: 'Laporan berhasil dihapus.',
+                    });
+                    setDeleteDialogOpen(false);
+                    setLaporanToDelete(null);
+                  },
+                  onError: () => {
+                    toast({
+                      title: 'Gagal',
+                      description: 'Gagal menghapus laporan.',
+                      variant: 'destructive',
+                    });
+                  },
+                });
+              }}
+            >
+              Hapus
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

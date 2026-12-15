@@ -1,18 +1,33 @@
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Edit, Phone, Mail, MapPin, Calendar } from 'lucide-react';
+import { ArrowLeft, Edit, Phone, Mail, MapPin, Calendar, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { RoleGate } from '@/components/shared/RoleGate';
 import { useMasterPetugasById } from '@/hooks/useMasterPetugas';
+import { useDeletePetugas } from '@/hooks/useMasterPetugasMutation';
 import { useTugasList } from '@/hooks/useTugasList';
-import { ROUTES } from '@/lib/constants';
+import { useToast } from '@/hooks/useToast';
+import { ROLE_CODES, ROUTES } from '@/lib/constants';
 import { formatDate } from '@/lib/utils';
 
 export default function PetugasDetailPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const { toast } = useToast();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const { data: petugas, isLoading: isLoadingPetugas } = useMasterPetugasById(id || '');
+  const deletePetugas = useDeletePetugas();
   const { data: tugasListResult } = useTugasList();
   const tugasList = tugasListResult?.items;
 
@@ -63,10 +78,21 @@ export default function PetugasDetailPage() {
           <h1 className="text-xl font-semibold">{petugas.nama_phl}</h1>
           <p className="text-foreground">NIK: {petugas.nik}</p>
         </div>
-        <Button onClick={() => navigate(`${ROUTES.PETUGAS}/${id}`)}>
-          <Edit className="h-4 w-4 mr-2" />
-          Edit
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button onClick={() => navigate(`${ROUTES.PETUGAS}/${id}`)}>
+            <Edit className="h-4 w-4 mr-2" />
+            Edit
+          </Button>
+          <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+            <Button
+              variant="destructive"
+              onClick={() => setDeleteDialogOpen(true)}
+            >
+              <Trash2 className="h-4 w-4 mr-2" />
+              Hapus
+            </Button>
+          </RoleGate>
+        </div>
       </div>
 
       {/* Info Card */}
@@ -187,6 +213,47 @@ export default function PetugasDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Hapus Petugas</DialogTitle>
+            <DialogDescription>
+              Apakah Anda yakin ingin menghapus petugas &quot;{petugas.nama_phl}&quot;?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+              Batal
+            </Button>
+            <Button
+              variant="destructive"
+              isLoading={deletePetugas.isPending}
+              onClick={() => {
+                deletePetugas.mutate(petugas.id, {
+                  onSuccess: () => {
+                    toast({
+                      title: 'Berhasil',
+                      description: 'Petugas berhasil dihapus.',
+                    });
+                    setDeleteDialogOpen(false);
+                    navigate(ROUTES.PETUGAS);
+                  },
+                  onError: () => {
+                    toast({
+                      title: 'Gagal',
+                      description: 'Gagal menghapus petugas.',
+                      variant: 'destructive',
+                    });
+                  },
+                });
+              }}
+            >
+              Hapus
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

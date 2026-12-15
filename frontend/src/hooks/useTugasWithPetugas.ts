@@ -11,6 +11,7 @@ export function useTugasWithPetugas(tugasId: string) {
         .from('tugas_header')
         .select('*')
         .eq('id', tugasId)
+        .is('deleted_at', null)
         .single();
 
       if (headerError) throw headerError;

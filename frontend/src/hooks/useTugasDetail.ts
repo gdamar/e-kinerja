@@ -165,6 +165,7 @@ export function useTugasDetail(tugasId: string) {
           .from('tugas_header')
           .select(TUGAS_DETAIL_SELECT)
           .eq('id', tugasId)
+          .is('deleted_at', null)
           .single();
 
         if (headerError) throw headerError;

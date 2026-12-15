@@ -24,6 +24,7 @@ export interface MasterPetugas {
   email: string;
   role_id: number;
   status_aktif: boolean;
+  deleted_at?: string | null;
   ttd_url?: string | null;
   role?: Role;
 }
@@ -40,6 +41,7 @@ export interface TugasHeader {
   kode?: KodePekerjaan | null;
   sumber_informasi?: string | null;
   kondisi_lapangan_url?: string | null;
+  deleted_at?: string | null;
   created_at: string;
   petugas?: Pick<MasterPetugas, 'id' | 'nama_phl'>;
   logs?: TugasLog[];
@@ -204,6 +206,7 @@ export interface LaporanHeader {
   id_operator: string;
   id_kepala_seksi?: string | null;
   approved_at?: string | null;
+  deleted_at?: string | null;
   created_at: string;
   operator?: Pick<MasterPetugas, 'id' | 'nama_phl' | 'ttd_url'>;
   kepala_seksi?: Pick<MasterPetugas, 'id' | 'nama_phl' | 'nik' | 'ttd_url'> | null;

@@ -1,12 +1,31 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Users, Filter, X, Eye, Edit } from 'lucide-react';
+import { Plus, Users, Filter, X, Eye, Pencil, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
@@ -15,18 +34,29 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import { RoleGate } from '@/components/shared/RoleGate';
 import { useMasterPetugas } from '@/hooks/useMasterPetugas';
+import { useDeletePetugas } from '@/hooks/useMasterPetugasMutation';
+import { useToast } from '@/hooks/useToast';
 import { ROUTES, ROLE_CODES } from '@/lib/constants';
 
 export default function PetugasListPage() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [showFilters, setShowFilters] = useState(false);
+  const [openActionId, setOpenActionId] = useState<string | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [petugasToDelete, setPetugasToDelete] = useState<{
+    id: string;
+    nama: string;
+  } | null>(null);
   const [filters, setFilters] = useState({
     role: null as string | null,
     statusAktif: null as boolean | null,
   });
 
   const { data: petugasList, isLoading } = useMasterPetugas(filters);
+  const deletePetugas = useDeletePetugas();
 
   const hasActiveFilters = filters.role !== null || filters.statusAktif !== null;
 
@@ -189,7 +219,8 @@ export default function PetugasListPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <TooltipProvider>
+          <div className="space-y-4">
           {/* Table Header */}
           <div className="hidden md:grid grid-cols-12 gap-4 px-4 text-sm font-medium text-foreground">
             <div className="col-span-2">NIK</div>
@@ -262,21 +293,75 @@ export default function PetugasListPage() {
                         {petugas.status_aktif ? 'Aktif' : 'Nonaktif'}
                       </Badge>
                     </div>
-                    <div className="col-span-1 flex gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => navigate(`${ROUTES.PETUGAS}/${petugas.id}/detail`)}
+                    <div className="col-span-1 flex justify-center md:justify-start">
+                      <Popover
+                        open={openActionId === petugas.id}
+                        onOpenChange={(open) =>
+                          setOpenActionId(open ? petugas.id : null)
+                        }
                       >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => navigate(`${ROUTES.PETUGAS}/${petugas.id}`)}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 p-0"
+                                aria-label="Aksi Petugas"
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </PopoverTrigger>
+                          </TooltipTrigger>
+                          <TooltipContent>Aksi Petugas</TooltipContent>
+                        </Tooltip>
+                        <PopoverContent align="end" className="w-44 p-1.5">
+                          <div className="grid gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="justify-start"
+                              onClick={() => {
+                                setOpenActionId(null);
+                                navigate(`${ROUTES.PETUGAS}/${petugas.id}/detail`);
+                              }}
+                            >
+                              <Eye className="mr-2 h-4 w-4" />
+                              Lihat Detail
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="justify-start"
+                              onClick={() => {
+                                setOpenActionId(null);
+                                navigate(`${ROUTES.PETUGAS}/${petugas.id}`);
+                              }}
+                            >
+                              <Pencil className="mr-2 h-4 w-4" />
+                              Edit Petugas
+                            </Button>
+                            <RoleGate roles={[ROLE_CODES.OPERATOR]}>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="justify-start text-status-error hover:text-status-error"
+                                onClick={() => {
+                                  setOpenActionId(null);
+                                  setPetugasToDelete({
+                                    id: petugas.id,
+                                    nama: petugas.nama_phl,
+                                  });
+                                  setDeleteDialogOpen(true);
+                                }}
+                              >
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Hapus Petugas
+                              </Button>
+                            </RoleGate>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
                     </div>
                   </div>
                 </CardContent>
@@ -284,7 +369,50 @@ export default function PetugasListPage() {
             ))}
           </div>
         </div>
+        </TooltipProvider>
       )}
+
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Hapus Petugas</DialogTitle>
+            <DialogDescription>
+              Apakah Anda yakin ingin menghapus petugas &quot;{petugasToDelete?.nama}&quot;?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+              Batal
+            </Button>
+            <Button
+              variant="destructive"
+              isLoading={deletePetugas.isPending}
+              onClick={() => {
+                if (!petugasToDelete) return;
+                deletePetugas.mutate(petugasToDelete.id, {
+                  onSuccess: () => {
+                    toast({
+                      title: 'Berhasil',
+                      description: 'Petugas berhasil dihapus.',
+                    });
+                    setDeleteDialogOpen(false);
+                    setPetugasToDelete(null);
+                  },
+                  onError: () => {
+                    toast({
+                      title: 'Gagal',
+                      description: 'Gagal menghapus petugas.',
+                      variant: 'destructive',
+                    });
+                  },
+                });
+              }}
+            >
+              Hapus
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

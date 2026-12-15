@@ -47,6 +47,7 @@ export function useLaporanList(filters?: {
           laporan_item(count)
         `
         )
+        .is('deleted_at', null)
         .order('created_at', { ascending: false });
 
       if (filters?.jenis && filters.jenis !== 'all') {
@@ -87,6 +88,7 @@ export function useLaporanDetail(laporanId: string) {
         `
         )
         .eq('id', laporanId)
+        .is('deleted_at', null)
         .single();
 
       if (error) throw error;
@@ -136,6 +138,7 @@ export function useTugasKandidatLaporan(params: {
         `
         )
         .eq('kode', params.kode!)
+        .is('deleted_at', null)
         .order('tanggal_tugas', { ascending: true });
 
       if (params.jenis === 'harian' && params.tanggal) {
@@ -292,6 +295,28 @@ export function useApproveLaporan() {
       queryClient.invalidateQueries({ queryKey: ['laporan'] });
       queryClient.invalidateQueries({
         queryKey: ['laporan', 'detail', variables.laporanId],
+      });
+    },
+  });
+}
+
+export function useDeleteLaporan() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (laporanId: string) => {
+      const { error } = await supabase
+        .from('laporan_header')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', laporanId)
+        .eq('status', 'menunggu');
+
+      if (error) throw error;
+    },
+    onSuccess: (_data, laporanId) => {
+      queryClient.invalidateQueries({ queryKey: ['laporan'] });
+      queryClient.invalidateQueries({
+        queryKey: ['laporan', 'detail', laporanId],
       });
     },
   });

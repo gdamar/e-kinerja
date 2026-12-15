@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Camera, FileText, CalendarClock } from 'lucide-react';
+import { ArrowLeft, MapPin, Camera, FileText, CalendarClock, Pencil, Trash2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -8,13 +8,24 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
 import { TahapanProgress } from '@/components/features/tugas/TahapanProgress';
 import { useTugasDetail } from '@/hooks/useTugasDetail';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { useDeleteTugas } from '@/hooks/useTugasMutation';
+import { RoleGate } from '@/components/shared/RoleGate';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { TugasLogForm } from '@/components/features/tugas/TugasLogForm';
 import { OfflineTaskPhoto } from '@/components/features/tugas/OfflineTaskPhoto';
-import { ROUTES, ROLE_CODES } from '@/lib/constants';
-import { formatDate, formatDateTime, statusToVariant, isTaskForToday } from '@/lib/utils';
+import { ROUTES, ROLE_CODES, MAX_RADIUS_TUGAS_METER } from '@/lib/constants';
+import { formatDate, formatDateTime, statusToVariant, isTaskForToday, calculateDistance } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useToast } from '@/hooks/useToast';
 import { OfflineStatusNotice } from '@/components/shared/OfflineStatusNotice';
 import { OfflineTaskDataUnavailableError } from '@/lib/offline-task-cache';
 import type { TahapanTugas } from '@/types';
@@ -23,8 +34,11 @@ export default function TugasDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const { taskProfile: profile } = useAuth();
   const isOnline = useOnlineStatus();
+  const { toast } = useToast();
+  const deleteTugas = useDeleteTugas();
 
   const {
     data: tugasResult,
@@ -96,11 +110,37 @@ export default function TugasDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Back button */}
-      <Button variant="ghost" onClick={() => navigate(ROUTES.TUGAS)}>
-        <ArrowLeft className="h-4 w-4 mr-2" />
-        Kembali
-      </Button>
+      {/* Back & Action Buttons */}
+      <div className="flex items-center justify-between gap-2">
+        <Button variant="ghost" onClick={() => navigate(ROUTES.TUGAS)}>
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Kembali
+        </Button>
+
+        <RoleGate roles={[ROLE_CODES.KEPALA_SESI]}>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isOffline}
+              onClick={() => navigate(ROUTES.TUGAS_EDIT.replace(':id', tugas.id))}
+            >
+              <Pencil className="h-4 w-4 mr-2" />
+              Edit
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-status-error border-status-error/30 hover:bg-status-error/10 hover:text-status-error"
+              disabled={isOffline}
+              onClick={() => setDeleteDialogOpen(true)}
+            >
+              <Trash2 className="h-4 w-4 mr-2" />
+              Hapus Tugas
+            </Button>
+          </div>
+        </RoleGate>
+      </div>
 
       {isOffline && <OfflineStatusNotice />}
 
@@ -185,7 +225,7 @@ export default function TugasDetailPage() {
               </DialogTrigger>
               <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>Laporan Tahapan {nextStage}</DialogTitle>
+                  <DialogTitle>Submit progress {nextStage.toLowerCase()}</DialogTitle>
                 </DialogHeader>
                 <TugasLogForm
                   tugasId={tugas.id}
@@ -285,10 +325,39 @@ export default function TugasDetailPage() {
                   )}
 
                   {/* Location */}
-                  <div className="flex items-center gap-4 text-xs text-foreground">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="h-3 w-3" />
-                      {log.latitude.toFixed(6)}, {log.longitude.toFixed(6)}
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-foreground">
+                    <span className="flex items-center gap-1 flex-wrap">
+                      <MapPin className="h-3 w-3 shrink-0" />
+                      {tugas.latitude != null && tugas.longitude != null ? (
+                        (() => {
+                          const distanceMeter = calculateDistance(
+                            tugas.latitude,
+                            tugas.longitude,
+                            log.latitude,
+                            log.longitude
+                          );
+                          const distanceLabel =
+                            distanceMeter >= 1000
+                              ? `${(distanceMeter / 1000).toFixed(1)}km`
+                              : `${Math.round(distanceMeter)}m`;
+                          const isOutOfRadius = distanceMeter > MAX_RADIUS_TUGAS_METER;
+
+                          return (
+                            <>
+                              <span>{distanceLabel}</span>
+                              {isOutOfRadius && (
+                                <span className="inline-flex items-center gap-1 text-status-warning">
+                                  (<AlertTriangle className="h-3 w-3 shrink-0" /> Lokasi berada diluar radius pengerjaan tugas)
+                                </span>
+                              )}
+                            </>
+                          );
+                        })()
+                      ) : (
+                        <span>
+                          {log.latitude.toFixed(6)}, {log.longitude.toFixed(6)}
+                        </span>
+                      )}
                     </span>
                     <span>{formatDateTime(log.created_at)}</span>
                   </div>
@@ -298,6 +367,48 @@ export default function TugasDetailPage() {
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Hapus Tugas</DialogTitle>
+            <DialogDescription>
+              Apakah Anda yakin ingin menghapus tugas &quot;{tugas.judul_tugas}&quot;?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+              Batal
+            </Button>
+            <Button
+              variant="destructive"
+              isLoading={deleteTugas.isPending}
+              onClick={() => {
+                deleteTugas.mutate(tugas.id, {
+                  onSuccess: () => {
+                    toast({
+                      title: 'Berhasil',
+                      description: 'Tugas berhasil dihapus.',
+                    });
+                    setDeleteDialogOpen(false);
+                    navigate(ROUTES.TUGAS);
+                  },
+                  onError: () => {
+                    toast({
+                      title: 'Gagal',
+                      description: 'Gagal menghapus tugas.',
+                      variant: 'destructive',
+                    });
+                  },
+                });
+              }}
+            >
+              Hapus
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

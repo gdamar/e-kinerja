@@ -4,6 +4,7 @@ import {
   createUser,
   updateUser,
   resetPassword,
+  deleteUser,
 } from '@/lib/supabase-admin';
 import type { AkunUser } from '@/lib/supabase-admin';
 
@@ -66,6 +67,17 @@ export function useResetPassword() {
 
   return useMutation({
     mutationFn: resetPassword,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['akun'] });
+    },
+  });
+}
+
+export function useDeleteUser() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteUser,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['akun'] });
     },

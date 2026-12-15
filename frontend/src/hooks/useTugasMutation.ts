@@ -171,22 +171,17 @@ export function useDeleteTugas() {
 
   return useMutation({
     mutationFn: async (tugasId: string) => {
-      // Delete junction records first (cascade should handle this, but be explicit)
-      await supabase
-        .from('tugas_petugas')
-        .delete()
-        .eq('id_tugas', tugasId);
-
-      // Delete tugas_header (cascade should delete logs)
       const { error } = await supabase
         .from('tugas_header')
-        .delete()
+        .update({ deleted_at: new Date().toISOString() })
         .eq('id', tugasId);
 
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_data, tugasId) => {
       queryClient.invalidateQueries({ queryKey: ['tugas'] });
+      queryClient.invalidateQueries({ queryKey: ['tugas', 'detail', tugasId] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] });
     },
   });
 }

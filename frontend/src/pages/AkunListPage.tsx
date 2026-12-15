@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Users, Filter, X, Key, UserX, UserCheck } from 'lucide-react';
+import { Plus, Users, Filter, X, Key, UserX, UserCheck, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -25,7 +25,18 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useAkunList, useCreateUser, useUpdateUser, useResetPassword, type AkunUser } from '@/hooks/useAkunList';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { useAkunList, useCreateUser, useUpdateUser, useResetPassword, useDeleteUser, type AkunUser } from '@/hooks/useAkunList';
 import { useMasterPetugas } from '@/hooks/useMasterPetugas';
 import { useToast } from '@/hooks/useToast';
 import { formatDate } from '@/lib/utils';
@@ -43,9 +54,12 @@ export default function AkunListPage() {
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
   const resetPassword = useResetPassword();
+  const deleteUser = useDeleteUser();
 
   // Dialog states
+  const [openActionId, setOpenActionId] = useState<string | null>(null);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AkunUser | null>(null);
   const [newPassword, setNewPassword] = useState('');
@@ -439,75 +453,87 @@ export default function AkunListPage() {
                         {user.banned ? 'Nonaktif' : 'Aktif'}
                       </Badge>
                     </div>
-                    <div className="col-span-2 flex gap-2">
-                      <Dialog
-                        open={resetDialogOpen && selectedUser?.id === user.id}
-                        onOpenChange={(open) => {
-                          setResetDialogOpen(open);
-                          if (!open) {
-                            setSelectedUser(null);
-                            setNewPassword('');
-                          } else {
-                            setSelectedUser(user);
+                    <div className="col-span-2 flex justify-center md:justify-start">
+                      <TooltipProvider>
+                        <Popover
+                          open={openActionId === user.id}
+                          onOpenChange={(open) =>
+                            setOpenActionId(open ? user.id : null)
                           }
-                        }}
-                      >
-                        <DialogTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <Key className="h-4 w-4" />
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>Reset Password</DialogTitle>
-                            <DialogDescription>
-                              Masukkan password baru untuk {user.email}
-                            </DialogDescription>
-                          </DialogHeader>
-                          <div className="space-y-4 py-4">
-                            <div className="space-y-2">
-                              <Label htmlFor="new_password">Password Baru</Label>
-                              <Input
-                                id="new_password"
-                                type="password"
-                                placeholder="Minimal 6 karakter"
-                                value={newPassword}
-                                onChange={(e) => setNewPassword(e.target.value)}
-                              />
+                        >
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <PopoverTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8 p-0"
+                                  aria-label="Aksi Akun"
+                                >
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </PopoverTrigger>
+                            </TooltipTrigger>
+                            <TooltipContent>Aksi Akun</TooltipContent>
+                          </Tooltip>
+                          <PopoverContent align="end" className="w-48 p-1.5">
+                            <div className="grid gap-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="justify-start"
+                                onClick={() => {
+                                  setOpenActionId(null);
+                                  setSelectedUser(user);
+                                  setResetDialogOpen(true);
+                                }}
+                              >
+                                <Key className="mr-2 h-4 w-4" />
+                                Reset Password
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className={`justify-start ${
+                                  user.banned
+                                    ? 'text-primary hover:text-primary'
+                                    : 'text-status-error hover:text-status-error'
+                                }`}
+                                disabled={updateUser.isPending}
+                                onClick={() => {
+                                  setOpenActionId(null);
+                                  void handleToggleBan(user);
+                                }}
+                              >
+                                {user.banned ? (
+                                  <>
+                                    <UserCheck className="mr-2 h-4 w-4" />
+                                    Aktifkan Akun
+                                  </>
+                                ) : (
+                                  <>
+                                    <UserX className="mr-2 h-4 w-4" />
+                                    Nonaktifkan Akun
+                                  </>
+                                )}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="justify-start text-status-error hover:text-status-error"
+                                onClick={() => {
+                                  setOpenActionId(null);
+                                  setSelectedUser(user);
+                                  setDeleteDialogOpen(true);
+                                }}
+                              >
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Hapus Akun
+                              </Button>
                             </div>
-                          </div>
-                          <DialogFooter className="gap-2 sm:gap-0">
-                            <Button
-                              variant="outline"
-                              onClick={() => {
-                                setResetDialogOpen(false);
-                                setSelectedUser(null);
-                                setNewPassword('');
-                              }}
-                            >
-                              Batal
-                            </Button>
-                            <Button
-                              onClick={handleResetPassword}
-                              isLoading={resetPassword.isPending}
-                            >
-                              Reset Password
-                            </Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleToggleBan(user)}
-                        isLoading={updateUser.isPending}
-                      >
-                        {user.banned ? (
-                          <UserCheck className="h-4 w-4 text-status-success" />
-                        ) : (
-                          <UserX className="h-4 w-4 text-status-error" />
-                        )}
-                      </Button>
+                          </PopoverContent>
+                        </Popover>
+                      </TooltipProvider>
                     </div>
                   </div>
                 </CardContent>
@@ -516,6 +542,120 @@ export default function AkunListPage() {
           </div>
         </div>
       )}
+
+      {/* Reset Password Dialog */}
+      <Dialog
+        open={resetDialogOpen}
+        onOpenChange={(open) => {
+          setResetDialogOpen(open);
+          if (!open) {
+            setSelectedUser(null);
+            setNewPassword('');
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reset Password</DialogTitle>
+            <DialogDescription>
+              Masukkan password baru untuk {selectedUser?.email}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="new_password">Password Baru</Label>
+              <Input
+                id="new_password"
+                type="password"
+                placeholder="Minimal 6 karakter"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setResetDialogOpen(false);
+                setSelectedUser(null);
+                setNewPassword('');
+              }}
+            >
+              Batal
+            </Button>
+            <Button
+              onClick={handleResetPassword}
+              isLoading={resetPassword.isPending}
+            >
+              Reset Password
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Account Confirmation Dialog */}
+      <Dialog
+        open={deleteDialogOpen}
+        onOpenChange={(open) => {
+          setDeleteDialogOpen(open);
+          if (!open) {
+            setSelectedUser(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Hapus Akun</DialogTitle>
+            <DialogDescription>
+              Apakah Anda yakin ingin menghapus akun {selectedUser?.email}?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDeleteDialogOpen(false);
+                setSelectedUser(null);
+              }}
+            >
+              Batal
+            </Button>
+            <Button
+              variant="destructive"
+              isLoading={deleteUser.isPending}
+              onClick={() => {
+                if (!selectedUser) return;
+                deleteUser.mutate(
+                  { id: selectedUser.id },
+                  {
+                    onSuccess: () => {
+                      toast({
+                        title: 'Berhasil',
+                        description: 'Akun berhasil dihapus.',
+                      });
+                      setDeleteDialogOpen(false);
+                      setSelectedUser(null);
+                    },
+                    onError: (err) => {
+                      toast({
+                        title: 'Gagal',
+                        description:
+                          err instanceof Error
+                            ? err.message
+                            : 'Gagal menghapus akun.',
+                        variant: 'destructive',
+                      });
+                    },
+                  }
+                );
+              }}
+            >
+              Hapus
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

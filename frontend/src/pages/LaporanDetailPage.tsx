@@ -13,7 +13,7 @@ import {
 } from '@/hooks/useLaporan';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/useToast';
-import { normalizeFotoUrls } from '@/lib/templates/laporan/TemplateLaporan';
+import {normalizeFotoUrls} from '@/lib/templates/laporan/utils'
 import { ROLE_CODES, ROUTES } from '@/lib/constants';
 import { formatDate } from '@/lib/utils';
 import {

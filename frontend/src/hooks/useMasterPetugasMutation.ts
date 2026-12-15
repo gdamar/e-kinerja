@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import { deleteUser } from '@/lib/supabase-admin';
 import type { MasterPetugas } from '@/types';
 
 interface PetugasPayload {
@@ -65,17 +66,49 @@ export function useDeletePetugas() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      // Soft delete - set status_aktif to false
-      const { error } = await supabase
+      // 1. Fetch existing petugas data (for bound email and rollback state)
+      const { data: petugas, error: fetchError } = await supabase
         .from('master_petugas')
-        .update({ status_aktif: false })
+        .select('email, status_aktif, deleted_at')
+        .eq('id', id)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      // 2. Soft delete master_petugas
+      const { error: updateError } = await supabase
+        .from('master_petugas')
+        .update({
+          deleted_at: new Date().toISOString(),
+          status_aktif: false,
+        })
         .eq('id', id);
 
-      if (error) throw error;
+      if (updateError) throw updateError;
+
+      // 3. Delete bound auth user; rollback master_petugas if auth deletion fails
+      if (petugas?.email) {
+        try {
+          await deleteUser({ email: petugas.email });
+        } catch (authError) {
+          await supabase
+            .from('master_petugas')
+            .update({
+              deleted_at: petugas.deleted_at ?? null,
+              status_aktif: petugas.status_aktif,
+            })
+            .eq('id', id);
+          throw authError;
+        }
+      }
+
       return { success: true };
     },
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: ['master_petugas'] });
+      queryClient.invalidateQueries({ queryKey: ['master_petugas', 'detail', id] });
+      queryClient.invalidateQueries({ queryKey: ['petugas', 'list'] });
+      queryClient.invalidateQueries({ queryKey: ['akun'] });
     },
   });
 }

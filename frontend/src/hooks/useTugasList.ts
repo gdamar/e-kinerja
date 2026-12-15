@@ -132,15 +132,17 @@ export function useTugasList(options: UseTugasListOptions = {}) {
           });
 
           const junctionTaskIds = junctionData?.map((item) => item.id_tugas) ?? [];
-          let primaryQuery = supabase
+          const primaryQuery = supabase
             .from('tugas_header')
             .select(TUGAS_SELECT)
-            .eq('id_petugas', profile.id);
-          let assignedQuery = junctionTaskIds.length
+            .eq('id_petugas', profile.id)
+            .is('deleted_at', null);
+          const assignedQuery = junctionTaskIds.length
             ? supabase
                 .from('tugas_header')
                 .select(TUGAS_SELECT)
                 .in('id', junctionTaskIds)
+                .is('deleted_at', null)
             : null;
 
           const [primaryResult, assignedResult] = await Promise.all([
@@ -184,6 +186,7 @@ export function useTugasList(options: UseTugasListOptions = {}) {
           let query = supabase
             .from('tugas_header')
             .select(TUGAS_SELECT)
+            .is('deleted_at', null)
             .order('tanggal_tugas', { ascending: false })
             .order('created_at', { ascending: false });
 
