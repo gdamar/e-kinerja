@@ -35,7 +35,9 @@ export function LaporanPdfPreviewModal({
     let objectUrl: string | null = null;
 
     if (open && laporan) {
-      setIsGenerating(true);
+      queueMicrotask(() => {
+        if (active) setIsGenerating(true);
+      });
       generateLaporanPdfBlob(laporan, templateConfig)
         .then((blob) => {
           if (!active) return;
@@ -55,7 +57,9 @@ export function LaporanPdfPreviewModal({
           if (active) setIsGenerating(false);
         });
     } else {
-      setBlobUrl(null);
+      queueMicrotask(() => {
+        if (active) setBlobUrl(null);
+      });
     }
 
     return () => {

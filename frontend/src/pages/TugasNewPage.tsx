@@ -61,6 +61,8 @@ export default function TugasNewPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [kondisiLapanganFile, setKondisiLapanganFile] = useState<File | null>(null);
 
+  const [defaultTanggal] = useState(() => new Date().toISOString().split('T')[0]);
+
   const {
     register,
     handleSubmit,
@@ -73,7 +75,7 @@ export default function TugasNewPage() {
       alamat: '',
       latitude: null,
       longitude: null,
-      tanggal_tugas: new Date().toISOString().split('T')[0],
+      tanggal_tugas: defaultTanggal,
     },
   });
 

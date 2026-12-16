@@ -59,7 +59,7 @@ function formatDate(date: Date) {
 export function MonthRangePicker({ value, onChange }: MonthRangePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState(() => startOfMonth(value.from));
-  const currentYear = new Date().getFullYear();
+  const [currentYear] = useState(() => new Date().getFullYear());
   const years = useMemo(
     () =>
       Array.from(

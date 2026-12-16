@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ClipboardList, CheckCircle2, Calendar, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -76,12 +76,14 @@ export default function DashboardPage() {
     },
   ];
 
+  const [todayLabel] = useState(() => formatDateShort(new Date()));
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <PageHeader
         title={`Selamat Datang, ${profile?.nama_phl?.split(' ')[0] || 'User'}`}
-        description={formatDateShort(new Date())}
+        description={todayLabel}
       />
 
       {/* Stats Grid */}

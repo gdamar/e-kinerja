@@ -53,10 +53,10 @@ export default function LaporanNewPage() {
   const [jenis, setJenis] = useState<JenisLaporan>(initialJenis);
   const [kode, setKode] = useState<KodePekerjaan | ''>('1');
   const [tanggal, setTanggal] = useState<string>(
-    new Date().toISOString().split('T')[0]
+    () => new Date().toISOString().split('T')[0]
   );
 
-  const currentYear = new Date().getFullYear();
+  const [currentYear] = useState(() => new Date().getFullYear());
   const [monthRange, setMonthRange] = useState<MonthRange>(() => ({
     from: new Date(currentYear, 0, 1),
     to: new Date(currentYear, 2, 31),

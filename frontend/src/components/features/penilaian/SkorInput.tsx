@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Minus, Plus } from 'lucide-react';
 
@@ -19,11 +19,8 @@ export function SkorInput({
   max = 100,
   error,
 }: SkorInputProps) {
-  const [inputValue, setInputValue] = useState(value.toString());
-
-  useEffect(() => {
-    setInputValue(value.toString());
-  }, [value]);
+  const [draftValue, setDraftValue] = useState<string | null>(null);
+  const inputValue = draftValue ?? value.toString();
 
   const handleChange = (newValue: number) => {
     if (newValue < min) newValue = min;
@@ -33,7 +30,7 @@ export function SkorInput({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
-    setInputValue(val);
+    setDraftValue(val);
 
     const num = parseInt(val, 10);
     if (!isNaN(num)) {
@@ -42,9 +39,7 @@ export function SkorInput({
   };
 
   const handleBlur = () => {
-    if (inputValue === '' || isNaN(parseInt(inputValue, 10))) {
-      setInputValue(value.toString());
-    }
+    setDraftValue(null);
   };
 
   const getColorClass = (score: number): string => {

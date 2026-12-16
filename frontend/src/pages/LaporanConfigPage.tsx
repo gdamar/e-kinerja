@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -27,24 +27,16 @@ export default function LaporanConfigPage() {
   const updateSignature = useUpdateMySignature();
 
   const [ttdFile, setTtdFile] = useState<File | null>(null);
-  const [savedSignatureUrl, setSavedSignatureUrl] = useState<string | null>(
-    profile?.ttd_url ?? null
-  );
-  const [kelurahan, setKelurahan] = useState('');
-  const [namaLurah, setNamaLurah] = useState('');
-  const [nipLurah, setNipLurah] = useState('');
+  const [savedSignatureOverride, setSavedSignatureOverride] = useState<string | null | undefined>(undefined);
+  const [kelurahanOverride, setKelurahanOverride] = useState<string | undefined>(undefined);
+  const [namaLurahOverride, setNamaLurahOverride] = useState<string | undefined>(undefined);
+  const [nipLurahOverride, setNipLurahOverride] = useState<string | undefined>(undefined);
 
-  useEffect(() => {
-    setSavedSignatureUrl(profile?.ttd_url ?? null);
-  }, [profile?.ttd_url]);
-
-  useEffect(() => {
-    if (templateConfig) {
-      setKelurahan(templateConfig.kelurahan ?? '');
-      setNamaLurah(templateConfig.nama_lurah);
-      setNipLurah(templateConfig.nip_lurah);
-    }
-  }, [templateConfig]);
+  const savedSignatureUrl =
+    savedSignatureOverride !== undefined ? savedSignatureOverride : (profile?.ttd_url ?? null);
+  const kelurahan = kelurahanOverride ?? (templateConfig?.kelurahan ?? '');
+  const namaLurah = namaLurahOverride ?? (templateConfig?.nama_lurah ?? '');
+  const nipLurah = nipLurahOverride ?? (templateConfig?.nip_lurah ?? '');
 
   const handleSaveSignature = async () => {
     if (!user?.id || !profile?.id || !ttdFile) return;
@@ -53,7 +45,7 @@ export default function LaporanConfigPage() {
         petugasId: profile.id,
         file: ttdFile,
       });
-      setSavedSignatureUrl(signature.ttd_url);
+      setSavedSignatureOverride(signature.ttd_url);
       await refreshProfile();
       setTtdFile(null);
       toast({
@@ -176,7 +168,7 @@ export default function LaporanConfigPage() {
                     id="nama-kelurahan"
                     placeholder="Contoh: Kelurahan Kalisari"
                     value={kelurahan}
-                    onChange={(e) => setKelurahan(e.target.value)}
+                    onChange={(e) => setKelurahanOverride(e.target.value)}
                   />
                 </div>
 
@@ -186,7 +178,7 @@ export default function LaporanConfigPage() {
                     id="nama-lurah"
                     placeholder="Contoh: Drs. Ahmad Fauzi, M.Si"
                     value={namaLurah}
-                    onChange={(e) => setNamaLurah(e.target.value)}
+                    onChange={(e) => setNamaLurahOverride(e.target.value)}
                   />
                 </div>
 
@@ -196,7 +188,7 @@ export default function LaporanConfigPage() {
                     id="nip-lurah"
                     placeholder="Contoh: 197501012000031001"
                     value={nipLurah}
-                    onChange={(e) => setNipLurah(e.target.value)}
+                    onChange={(e) => setNipLurahOverride(e.target.value)}
                   />
                 </div>
 

@@ -328,8 +328,8 @@ function LaporanPdfDocument({ data }: { data: PreloadedLaporanData }) {
                   <Image src={item.prosesDataUrls[0]} style={styles.cellImage} />
                 ) : (
                   <View style={styles.cellImagePair}>
-                    {item.prosesDataUrls.slice(0, 2).map((src, idx) => (
-                      <Image key={idx} src={src} style={styles.cellImageHalf} />
+                    {item.prosesDataUrls.slice(0, 2).map((src) => (
+                      <Image key={`${item.nomorUrut}-${src}`} src={src} style={styles.cellImageHalf} />
                     ))}
                   </View>
                 )}

@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -45,21 +46,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [profileLoadError, setProfileLoadError] = useState(false);
   const [isOfflineProfile, setIsOfflineProfile] = useState(false);
-  const activeProfileId = useRef<string | null>(null);
-  const activeAuthUserId = useRef<string | null>(null);
+  const activeProfileIdRef = useRef<string | null>(null);
+  const activeAuthUserIdRef = useRef<string | null>(null);
 
-  const applyOfflineProfile = async (authUserId: string): Promise<boolean> => {
+  const applyOfflineProfile = useCallback(async (authUserId: string): Promise<boolean> => {
     try {
       const cached = await getOfflinePetugasProfile(authUserId);
       if (!cached || cached.role?.role_code !== 'petugas') return false;
 
-      const previousProfileId = activeProfileId.current;
+      const previousProfileId = activeProfileIdRef.current;
       if (previousProfileId && previousProfileId !== cached.id) {
         void clearUserTaskCache(previousProfileId).catch((cacheError: unknown) => {
           console.error('Failed to clear previous user task cache:', cacheError);
         });
       }
-      activeProfileId.current = cached.id;
+      activeProfileIdRef.current = cached.id;
       setProfile(null);
       setOfflinePetugasProfile(cached);
       setUser((previous) => previous ? { ...previous, profile: null } : null);
@@ -70,9 +71,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error('Failed to read cached Petugas profile:', cacheError);
       return false;
     }
-  };
+  }, []);
 
-  const fetchProfile = async (email: string, authUserId: string) => {
+  const fetchProfile = useCallback(async (email: string, authUserId: string) => {
     try {
       const client = await getSupabaseClient();
       if (!client) {
@@ -90,13 +91,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .single();
 
       if (!error && data) {
-        const previousProfileId = activeProfileId.current;
+        const previousProfileId = activeProfileIdRef.current;
         if (previousProfileId && previousProfileId !== data.id) {
           void clearUserTaskCache(previousProfileId).catch((cacheError: unknown) => {
             console.error('Failed to clear previous user task cache:', cacheError);
           });
         }
-        activeProfileId.current = data.id;
+        activeProfileIdRef.current = data.id;
         setProfile(data as MasterPetugas);
         setOfflinePetugasProfile(null);
         setUser(prev => prev ? { ...prev, profile: data as MasterPetugas } : null);
@@ -127,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsOfflineProfile(false);
       setProfileLoadError(true);
     }
-  };
+  }, [applyOfflineProfile]);
 
   useEffect(() => {
     let disposed = false;
@@ -141,10 +142,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data: { subscription } } = client.auth.onAuthStateChange(
           async (event, session) => {
             if (event === 'SIGNED_IN' && session?.user) {
-              const previousAuthUserId = activeAuthUserId.current;
+              const previousAuthUserId = activeAuthUserIdRef.current;
               if (previousAuthUserId && previousAuthUserId !== session.user.id) {
-                const previousProfileId = activeProfileId.current;
-                activeProfileId.current = null;
+                const previousProfileId = activeProfileIdRef.current;
+                activeProfileIdRef.current = null;
                 if (previousProfileId) {
                   void clearUserTaskCache(previousProfileId).catch((cacheError: unknown) => {
                     console.error('Failed to clear previous account task cache:', cacheError);
@@ -154,7 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 setOfflinePetugasProfile(null);
                 setIsOfflineProfile(false);
               }
-              activeAuthUserId.current = session.user.id;
+              activeAuthUserIdRef.current = session.user.id;
               const userData: User = {
                 id: session.user.id,
                 email: session.user.email || '',
@@ -163,9 +164,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               setUser(userData);
               await fetchProfile(session.user.email || '', session.user.id);
             } else if (event === 'SIGNED_OUT') {
-              const previousProfileId = activeProfileId.current;
-              activeProfileId.current = null;
-              activeAuthUserId.current = null;
+              const previousProfileId = activeProfileIdRef.current;
+              activeProfileIdRef.current = null;
+              activeAuthUserIdRef.current = null;
               if (previousProfileId) {
                 void clearUserTaskCache(previousProfileId).catch((cacheError: unknown) => {
                   console.error('Failed to clear signed-out user task cache:', cacheError);
@@ -184,7 +185,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data: { session } } = await client.auth.getSession();
 
         if (session?.user && !disposed) {
-          activeAuthUserId.current = session.user.id;
+          activeAuthUserIdRef.current = session.user.id;
           const userData: User = {
             id: session.user.id,
             email: session.user.email || '',
@@ -206,7 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       disposed = true;
       authSubscription?.unsubscribe();
     };
-  }, []);
+  }, [fetchProfile]);
 
   async function signIn(email: string, password: string) {
     try {
@@ -247,7 +248,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function signOut() {
-    const previousProfileId = activeProfileId.current;
+    const previousProfileId = activeProfileIdRef.current;
     try {
       const client = await getSupabaseClient();
       await client?.auth.signOut();
@@ -261,8 +262,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.error('Failed to clear user task cache during sign out:', cacheError);
         }
       }
-      activeProfileId.current = null;
-      activeAuthUserId.current = null;
+      activeProfileIdRef.current = null;
+      activeAuthUserIdRef.current = null;
       setUser(null);
       setProfile(null);
       setOfflinePetugasProfile(null);

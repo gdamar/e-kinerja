@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { ArrowLeft, X, Plus, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -34,17 +33,15 @@ import {
 import { KODE_PEKERJAAN_OPTIONS } from '@/lib/constants';
 import type { KodePekerjaan } from '@/types';
 
-const schema = z.object({
-  judul_tugas: z.string().min(1, 'Judul wajib diisi'),
-  alamat: z.string().min(1, 'Alamat wajib diisi'),
-  latitude: z.number().nullable().optional(),
-  longitude: z.number().nullable().optional(),
-  tanggal_tugas: z.string().min(1, 'Tanggal wajib diisi'),
-  kode: z.enum(['1', '2', '3', '4', '5', '6']).optional(),
-  sumber_informasi: z.string().optional(),
-});
-
-type FormData = z.infer<typeof schema>;
+interface FormData {
+  judul_tugas: string;
+  alamat: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  tanggal_tugas: string;
+  kode?: KodePekerjaan;
+  sumber_informasi?: string;
+}
 
 interface PetugasOption {
   id: string;
@@ -59,11 +56,19 @@ export default function TugasEditPage() {
   const { data: tugasData, isLoading: isLoadingTugas } = useTugasWithPetugas(id!);
   const { data: petugasList } = usePetugasList();
   const { toast } = useToast();
-  const [selectedPetugas, setSelectedPetugas] = useState<PetugasOption[]>([]);
+  const [selectedPetugasOverride, setSelectedPetugasOverride] = useState<PetugasOption[] | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [kondisiLapanganFile, setKondisiLapanganFile] = useState<File | null>(null);
-  const [kondisiLapanganUrl, setKondisiLapanganUrl] = useState<string | null>(null);
+  const [removedKondisiUrl, setRemovedKondisiUrl] = useState(false);
+
+  const defaultSelectedPetugas = useMemo(() => {
+    if (!tugasData || !petugasList) return [];
+    return petugasList.filter((p) => tugasData.junctionPetugas.includes(p.id));
+  }, [tugasData, petugasList]);
+
+  const selectedPetugas = selectedPetugasOverride ?? defaultSelectedPetugas;
+  const kondisiLapanganUrl = removedKondisiUrl ? null : (tugasData?.kondisi_lapangan_url ?? null);
 
   const {
     register,
@@ -90,27 +95,24 @@ export default function TugasEditPage() {
         kode: tugasData.kode ?? undefined,
         sumber_informasi: tugasData.sumber_informasi ?? '',
       });
-      setKondisiLapanganUrl(tugasData.kondisi_lapangan_url ?? null);
-
-      // Set selected petugas from junction table
-      const allPetugasIds = tugasData.junctionPetugas;
-      const selectedPetugasData = petugasList?.filter(p => allPetugasIds.includes(p.id)) || [];
-      setSelectedPetugas(selectedPetugasData);
     }
-  }, [tugasData, petugasList, reset]);
+  }, [tugasData, reset]);
 
   const togglePetugas = (petugas: PetugasOption) => {
-    setSelectedPetugas((prev) => {
-      const exists = prev.find((p) => p.id === petugas.id);
+    setSelectedPetugasOverride((prev) => {
+      const current = prev ?? defaultSelectedPetugas;
+      const exists = current.find((p) => p.id === petugas.id);
       if (exists) {
-        return prev.filter((p) => p.id !== petugas.id);
+        return current.filter((p) => p.id !== petugas.id);
       }
-      return [...prev, petugas];
+      return [...current, petugas];
     });
   };
 
   const removePetugas = (petugasId: string) => {
-    setSelectedPetugas((prev) => prev.filter((p) => p.id !== petugasId));
+    setSelectedPetugasOverride((prev) =>
+      (prev ?? defaultSelectedPetugas).filter((p) => p.id !== petugasId)
+    );
   };
 
   const filteredPetugas = petugasList?.filter((p) =>
@@ -361,7 +363,7 @@ export default function TugasEditPage() {
               valueUrl={kondisiLapanganUrl}
               file={kondisiLapanganFile}
               onChangeFile={setKondisiLapanganFile}
-              onRemoveExisting={() => setKondisiLapanganUrl(null)}
+              onRemoveExisting={() => setRemovedKondisiUrl(true)}
               maxSizeMb={2}
             />
 

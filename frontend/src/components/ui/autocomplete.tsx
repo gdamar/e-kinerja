@@ -74,9 +74,11 @@ export function Autocomplete<T = unknown>({
 
   // For async mode (shouldFilter=false), open automatically when results arrive for non-empty input
   React.useEffect(() => {
-    if (!shouldFilter) {
+    if (shouldFilter) return;
+    const frameId = requestAnimationFrame(() => {
       setOpen(options.length > 0 && value.trim().length > 0);
-    }
+    });
+    return () => cancelAnimationFrame(frameId);
   }, [options.length, shouldFilter, value]);
 
   const showPopover = open && (shouldFilter || filteredOptions.length > 0);

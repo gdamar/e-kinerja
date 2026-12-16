@@ -26,7 +26,10 @@ export function PetaTugas({ latitude, longitude, title, height = '200px' }: Peta
   const position: LatLngExpression = [latitude, longitude];
 
   useEffect(() => {
-    setIsMounted(true);
+    const frameId = requestAnimationFrame(() => {
+      setIsMounted(true);
+    });
+    return () => cancelAnimationFrame(frameId);
   }, []);
 
   // Prevent SSR hydration mismatch

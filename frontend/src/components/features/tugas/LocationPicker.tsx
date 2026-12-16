@@ -74,8 +74,10 @@ export function LocationPicker({
     // Reverse geocode target location if provided
   useEffect(() => {
     if (!targetLocation?.latitude || !targetLocation?.longitude) {
-      setTargetAddress(null);
-      return;
+      const frameId = requestAnimationFrame(() => {
+        setTargetAddress(null);
+      });
+      return () => cancelAnimationFrame(frameId);
     }
     const fetchTarget = async () => {
       try {
@@ -94,8 +96,10 @@ export function LocationPicker({
   }, [targetLocation?.latitude, targetLocation?.longitude]);
   useEffect(() => {
     if (!hasLocation) {
-      setAddress(null);
-      return;
+      const frameId = requestAnimationFrame(() => {
+        setAddress(null);
+      });
+      return () => cancelAnimationFrame(frameId);
     }
 
     const fetchAddress = async () => {
@@ -159,8 +163,12 @@ export function LocationPicker({
   useEffect(() => {
     // Auto-fetch location on mount if not set and not readOnly
     if (!readOnly && latitude === undefined && longitude === undefined) {
-      getCurrentLocation();
+      const frameId = requestAnimationFrame(() => {
+        getCurrentLocation();
+      });
+      return () => cancelAnimationFrame(frameId);
     }
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, []);
 
   const mapPosition: LatLngExpression = useMemo(

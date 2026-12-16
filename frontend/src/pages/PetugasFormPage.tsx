@@ -154,11 +154,11 @@ export default function PetugasFormPage() {
       }
 
       navigate(ROUTES.PETUGAS);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error saving petugas:', err);
       toast({
         title: 'Gagal',
-        description: err.message || 'Gagal menyimpan data petugas',
+        description: err instanceof Error ? err.message : 'Gagal menyimpan data petugas',
         variant: 'destructive',
       });
     } finally {

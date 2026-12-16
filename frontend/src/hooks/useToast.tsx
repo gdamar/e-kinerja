@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { toast as sonnerToast } from 'sonner';
 import { Toaster as SonnerToaster } from '@/components/ui/sonner';
 
@@ -25,7 +26,7 @@ export function toast({ title, description, variant = 'default' }: ToastInput) {
 }
 
 export function useToast() {
-  return { toast };
+  return useMemo(() => ({ toast }), []);
 }
 
 export function Toaster() {

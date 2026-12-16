@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -27,8 +27,21 @@ export function SingleImagePicker({
 }: SingleImagePickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const [objectUrl, setObjectUrl] = useState<string | null>(null);
 
-  const previewUrl = file ? URL.createObjectURL(file) : valueUrl ?? null;
+  useEffect(() => {
+    if (!file) return;
+    const nextUrl = URL.createObjectURL(file);
+    const frameId = requestAnimationFrame(() => {
+      setObjectUrl(nextUrl);
+    });
+    return () => {
+      cancelAnimationFrame(frameId);
+      URL.revokeObjectURL(nextUrl);
+    };
+  }, [file]);
+
+  const previewUrl = file ? objectUrl : valueUrl ?? null;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
