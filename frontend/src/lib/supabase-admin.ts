@@ -102,3 +102,29 @@ export async function resetPassword(data: {
     body: JSON.stringify(data),
   });
 }
+
+/**
+ * Ban or unban user
+ */
+export async function banUser(data: {
+  id: string;
+  banned?: boolean;
+}): Promise<{ user: { id: string; email: string; banned: boolean } }> {
+  return updateUser({
+    id: data.id,
+    banned: data.banned ?? true,
+  });
+}
+
+/**
+ * Delete auth user by user ID or bound email
+ */
+export async function deleteUser(data: {
+  id?: string;
+  email?: string;
+}): Promise<{ success: boolean; deleted: boolean; id?: string; message?: string }> {
+  return callEdgeFunction('admin-delete-user', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}

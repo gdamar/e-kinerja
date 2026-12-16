@@ -30,11 +30,6 @@ function triggerBlobDownload(blobUrl: string, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
 }
 
-/**
- * Handles PDF preview/export with platform-specific behavior:
- * - Desktop: opens a new tab containing an iframe preview of the generated PDF.
- * - Mobile: invokes `navigator.share` with the PDF file, falling back to download if unsupported.
- */
 export function useLaporanPdfPreview() {
   const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();

@@ -11,7 +11,7 @@ import { useSubmitTugasLog } from '@/hooks/useTugasMutation';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import type { TahapanTugas } from '@/types';
 import { MIN_FOTO_PER_LOG, MAX_RADIUS_TUGAS_METER } from '@/lib/constants';
-import { calculateDistanceMeter, isTaskForToday } from '@/lib/utils';
+import { calculateDistance, isTaskForToday } from '@/lib/utils';
 import { useToast } from '@/hooks/useToast';
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 
@@ -56,7 +56,7 @@ export function TugasLogForm({
     targetLocation?.latitude !== null &&
     targetLocation?.longitude !== undefined &&
     targetLocation?.longitude !== null
-      ? calculateDistanceMeter(
+      ? calculateDistance(
           coordinates.latitude,
           coordinates.longitude,
           Number(targetLocation.latitude),

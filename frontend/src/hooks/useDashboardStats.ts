@@ -20,7 +20,10 @@ export function useDashboardStats() {
       const userId = profile?.id;
 
       // Build base query
-      let query = supabase.from('tugas_header').select('status_tugas, tanggal_tugas');
+      let query = supabase
+        .from('tugas_header')
+        .select('status_tugas, tanggal_tugas')
+        .is('deleted_at', null);
 
       // Filter by user for petugas role
       if (roleName === 'petugas' && userId) {

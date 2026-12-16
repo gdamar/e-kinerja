@@ -27,7 +27,7 @@ import {
   useUpdateLaporan,
   type TugasKandidatItem,
 } from '@/hooks/useLaporan';
-import { normalizeFotoUrls } from '@/lib/templates/laporan/TemplateLaporan';
+import {normalizeFotoUrls} from '@/lib/templates/laporan/utils'
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { getLocalDateString } from '@/lib/utils';

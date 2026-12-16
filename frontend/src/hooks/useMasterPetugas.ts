@@ -14,6 +14,7 @@ export function useMasterPetugas(filters?: PetugasFilters) {
       let query = supabase
         .from('master_petugas')
         .select('*, role:roles(*)')
+        .is('deleted_at', null)
         .order('nama_phl');
 
       // Apply filters
@@ -40,6 +41,7 @@ export function useMasterPetugasById(id: string) {
         .from('master_petugas')
         .select('*, role:roles(*)')
         .eq('id', id)
+        .is('deleted_at', null)
         .single();
 
       if (error) throw error;

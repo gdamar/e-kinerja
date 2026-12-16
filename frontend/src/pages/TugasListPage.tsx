@@ -1,23 +1,20 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Plus, Filter, Pencil, Trash2 } from 'lucide-react';
+import { Search, Plus, Filter } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTugasList } from '@/hooks/useTugasList';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
-import { useDeleteTugas } from '@/hooks/useTugasMutation';
 import { RoleGate } from '@/components/shared/RoleGate';
 import { ROUTES, STATUS_TUGAS, ROLE_CODES } from '@/lib/constants';
 import { formatDate } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
-import { useToast } from '@/hooks/useToast';
 import type { StatusTugas } from '@/types';
 import { OfflineTaskDataUnavailableError } from '@/lib/offline-task-cache';
 import { OfflineStatusNotice } from '@/components/shared/OfflineStatusNotice';
@@ -29,14 +26,10 @@ import { OfflineStatusNotice } from '@/components/shared/OfflineStatusNotice';
 export default function TugasListPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
-  const { toast } = useToast();
-  const deleteTugas = useDeleteTugas();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusTugas | ''>('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [tugasToDelete, setTugasToDelete] = useState<{ id: string; judul: string } | null>(null);
 
   // Debounce search
   useEffect(() => {
@@ -187,33 +180,6 @@ export default function TugasListPage() {
                           >
                             {t.status_tugas}
                           </Badge>
-                          <RoleGate roles={[ROLE_CODES.KEPALA_SESI]}>
-                            <div className="flex items-center gap-1">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  navigate(ROUTES.TUGAS_EDIT.replace(':id', t.id));
-                                }}
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0 text-status-error hover:text-status-error"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setTugasToDelete({ id: t.id, judul: t.judul_tugas });
-                                  setDeleteDialogOpen(true);
-                                }}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </RoleGate>
                         </div>
                       </div>
                     </CardContent>
@@ -225,49 +191,6 @@ export default function TugasListPage() {
         </div>
       )}
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Hapus Tugas</DialogTitle>
-            <DialogDescription>
-              Apakah Anda yakin ingin menghapus tugas "{tugasToDelete?.judul}"? Tindakan ini tidak dapat dibatalkan.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
-              Batal
-            </Button>
-            <Button
-              variant="destructive"
-              isLoading={deleteTugas.isPending}
-              onClick={() => {
-                if (tugasToDelete) {
-                  deleteTugas.mutate(tugasToDelete.id, {
-                    onSuccess: () => {
-                      toast({
-                        title: 'Berhasil',
-                        description: 'Tugas berhasil dihapus',
-                      });
-                      setDeleteDialogOpen(false);
-                      setTugasToDelete(null);
-                    },
-                    onError: () => {
-                      toast({
-                        title: 'Gagal',
-                        description: 'Gagal menghapus tugas',
-                        variant: 'destructive',
-                      });
-                    },
-                  });
-                }
-              }}
-            >
-              Hapus
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

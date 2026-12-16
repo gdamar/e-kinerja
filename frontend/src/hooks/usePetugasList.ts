@@ -23,6 +23,7 @@ export function usePetugasList() {
         .select('*, role:roles(*)')
         .eq('role_id', roleData.id)
         .eq('status_aktif', true)
+        .is('deleted_at', null)
         .order('nama_phl');
 
       if (error) throw error;

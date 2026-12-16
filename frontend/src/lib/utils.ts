@@ -113,7 +113,7 @@ export function debounce<T extends (...args: any[]) => any>(
 /**
  * Calculate distance in meters between two coordinates using the Haversine formula
  */
-export function calculateDistanceMeter(
+export function calculateDistance(
   lat1: number,
   lon1: number,
   lat2: number,
