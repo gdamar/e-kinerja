@@ -225,7 +225,7 @@ export default function LaporanDetailPage() {
                           <div className="flex gap-1.5">
                             {fotos.slice(0, 2).map((url, idx) => (
                               <img
-                                key={idx}
+                                key={url}
                                 src={url}
                                 alt={`Proses ${idx + 1}`}
                                 className="h-14 w-20 rounded border object-cover"

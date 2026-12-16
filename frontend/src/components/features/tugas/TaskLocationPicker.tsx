@@ -66,20 +66,27 @@ export function TaskLocationPicker({
 
   // Keep query input in sync when value changes externally (e.g. form reset)
   useEffect(() => {
-    setQuery(value || '');
+    const frameId = requestAnimationFrame(() => {
+      setQuery(value || '');
+    });
+    return () => cancelAnimationFrame(frameId);
   }, [value]);
 
   // Search address using Nominatim OpenStreetMap with debounced effect
   useEffect(() => {
     const trimmed = query.trim();
     if (!trimmed || trimmed.length < 3) {
-      setSuggestions([]);
-      setIsSearching(false);
-      return;
+      const frameId = requestAnimationFrame(() => {
+        setSuggestions([]);
+        setIsSearching(false);
+      });
+      return () => cancelAnimationFrame(frameId);
     }
 
     const controller = new AbortController();
-    setIsSearching(true);
+    const frameId = requestAnimationFrame(() => {
+      setIsSearching(true);
+    });
 
     const timer = setTimeout(async () => {
       try {
@@ -109,6 +116,7 @@ export function TaskLocationPicker({
     }, 400);
 
     return () => {
+      cancelAnimationFrame(frameId);
       clearTimeout(timer);
       controller.abort();
     };

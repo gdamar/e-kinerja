@@ -306,7 +306,7 @@ export default function TugasDetailPage() {
                       {(log.url_foto as unknown as string[]).map((url: string, idx: number) => (
                         isPetugas && profile ? (
                           <OfflineTaskPhoto
-                            key={idx}
+                            key={url}
                             userId={profile.id}
                             url={url}
                             alt={`Foto ${idx + 1}`}
@@ -314,7 +314,7 @@ export default function TugasDetailPage() {
                           />
                         ) : (
                           <img
-                            key={idx}
+                            key={url}
                             src={url}
                             alt={`Foto ${idx + 1}`}
                             className="h-20 w-20 object-cover rounded-md shrink-0"

@@ -133,12 +133,12 @@ export function TugasLaporanItemCard({
 
       <div className="space-y-2">
         <div className="text-xs font-medium text-foreground">
-          Foto Proses Pekerjaan (hanya log Finished, maks. 2):
+          Foto Proses Pekerjaan (maks. 2):
         </div>
         {allFinishedFotos.length === 0 ? (
           <div className="flex items-center gap-2 rounded-md border border-dashed p-3 text-xs text-amber-700 bg-amber-50">
             <ImageOff className="h-4 w-4 shrink-0" />
-            <span>Belum ada log Finished dengan foto untuk tugas ini.</span>
+            <span>Belum ada foto untuk tugas ini.</span>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -146,7 +146,7 @@ export function TugasLaporanItemCard({
               const isSelected = state.selectedFotos.includes(foto.url);
               return (
                 <button
-                  key={`${foto.logId}-${idx}`}
+                  key={`${foto.logId}-${foto.url}`}
                   type="button"
                   onClick={() => toggleFoto(foto.url, foto.logId)}
                   className={cn(
@@ -273,7 +273,7 @@ export function TugasLaporanItemCard({
                       onClick={() => setMobileSheetOpen(true)}
                     >
                       <span>
-                        {state.selectedFotos.length} foto Finished · Atur Detail
+                        {state.selectedFotos.length} foto tugas · Atur Detail
                       </span>
                       <ChevronRight className="h-3.5 w-3.5" />
                     </Button>
@@ -291,8 +291,8 @@ export function TugasLaporanItemCard({
               {state.selected
                 ? `${state.selectedFotos.length} foto dipilih`
                 : allFinishedFotos.length > 0
-                  ? `${allFinishedFotos.length} foto Finished`
-                  : 'Belum Finished'}
+                  ? `${allFinishedFotos.length} foto tersedia`
+                  : 'Belum tersedia'}
             </Badge>
           </div>
 

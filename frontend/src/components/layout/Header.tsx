@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -10,6 +11,14 @@ interface HeaderProps {
 
 export function Header({ title }: HeaderProps) {
   const { profile } = useAuth();
+  const [todayLabel] = useState(() =>
+    new Date().toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  );
 
   return (
     <header className="sticky top-0 z-40 bg-surface border-b h-16 px-4">
@@ -54,12 +63,7 @@ export function Header({ title }: HeaderProps) {
         {/* Desktop - Date */}
         <div className="hidden md:flex items-center gap-4">
           <span className="text-sm text-foreground">
-            {new Date().toLocaleDateString('id-ID', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })}
+            {todayLabel}
           </span>
         </div>
 

@@ -95,10 +95,10 @@ export default function AkunListPage() {
       setResetDialogOpen(false);
       setSelectedUser(null);
       setNewPassword('');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: 'Gagal',
-        description: err.message || 'Gagal reset password',
+        description: err instanceof Error ? err.message : 'Gagal reset password',
         variant: 'destructive',
       });
     }
@@ -114,10 +114,10 @@ export default function AkunListPage() {
         title: 'Berhasil',
         description: `Akun berhasil ${user.banned ? 'diaktifkan' : 'dinonaktifkan'}`,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: 'Gagal',
-        description: err.message || 'Gagal update status akun',
+        description: err instanceof Error ? err.message : 'Gagal update status akun',
         variant: 'destructive',
       });
     }
@@ -142,10 +142,10 @@ export default function AkunListPage() {
       setCreateDialogOpen(false);
       setCreateForm({ email: '', password: '', id_petugas: '' });
       setPetugasSearch('');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: 'Gagal',
-        description: err.message || 'Gagal membuat akun',
+        description: err instanceof Error ? err.message : 'Gagal membuat akun',
         variant: 'destructive',
       });
     }

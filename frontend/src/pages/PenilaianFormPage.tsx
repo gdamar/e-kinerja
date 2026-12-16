@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -56,7 +56,6 @@ export default function PenilaianFormPage() {
   const updatePenilaian = useUpdatePenilaian();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
 
   const {
     register,
@@ -99,28 +98,22 @@ export default function PenilaianFormPage() {
   const selectedTahun = watch('periode_tahun');
 
   // Check for duplicate
-  useEffect(() => {
-    if (selectedPetugas && selectedBulan && selectedTahun && !isEditMode) {
-      const duplicate = allPenilaian?.find(
-        (p) =>
-          p.id_petugas === selectedPetugas &&
-          p.periode_bulan === parseInt(selectedBulan, 10) &&
-          p.periode_tahun === parseInt(selectedTahun, 10)
-      );
-
-      if (duplicate) {
-        const petugas = petugasList?.find((p) => p.id === selectedPetugas);
-        setDuplicateWarning(
-          `Penilaian untuk ${petugas?.nama_phl} pada periode ${getMonthName(
-            parseInt(selectedBulan, 10)
-          )} ${selectedTahun} sudah ada. Gunakan mode edit untuk mengubah.`
-        );
-      } else {
-        setDuplicateWarning(null);
-      }
-    } else {
-      setDuplicateWarning(null);
+  const duplicateWarning = useMemo(() => {
+    if (!selectedPetugas || !selectedBulan || !selectedTahun || isEditMode) {
+      return null;
     }
+    const duplicate = allPenilaian?.find(
+      (p) =>
+        p.id_petugas === selectedPetugas &&
+        p.periode_bulan === parseInt(selectedBulan, 10) &&
+        p.periode_tahun === parseInt(selectedTahun, 10)
+    );
+
+    if (!duplicate) return null;
+    const petugas = petugasList?.find((p) => p.id === selectedPetugas);
+    return `Penilaian untuk ${petugas?.nama_phl} pada periode ${getMonthName(
+      parseInt(selectedBulan, 10)
+    )} ${selectedTahun} sudah ada. Gunakan mode edit untuk mengubah.`;
   }, [selectedPetugas, selectedBulan, selectedTahun, allPenilaian, isEditMode, petugasList]);
 
   const skor1 = watch('skor_displin_kehadiran') || 0;
@@ -162,7 +155,7 @@ export default function PenilaianFormPage() {
       } else {
         // Create new
         await createPenilaian.mutateAsync({
-          data: payload as any,
+          data: payload,
           operatorId: profile.id,
         });
         toast({
@@ -172,11 +165,11 @@ export default function PenilaianFormPage() {
       }
 
       navigate(ROUTES.PENILAIAN);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error saving penilaian:', err);
       toast({
         title: 'Gagal',
-        description: err.message || 'Gagal menyimpan penilaian',
+        description: err instanceof Error ? err.message : 'Gagal menyimpan penilaian',
         variant: 'destructive',
       });
     } finally {

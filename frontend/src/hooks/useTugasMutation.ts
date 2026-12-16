@@ -81,7 +81,10 @@ export function useCreateTugas() {
 
           if (cleanupError) {
             const message = error instanceof Error ? error.message : String(error);
-            throw new Error(`${message}. Pembersihan foto kondisi lapangan juga gagal: ${cleanupError.message}`);
+            throw Object.assign(
+              new Error(`${message}. Pembersihan foto kondisi lapangan juga gagal: ${cleanupError.message}`),
+              { cause: error }
+            );
           }
         }
         throw error;

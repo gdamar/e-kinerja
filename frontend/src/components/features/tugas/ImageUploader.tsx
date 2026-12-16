@@ -65,7 +65,7 @@ export function ImageUploader({ files, onChange, error }: ImageUploaderProps) {
       {files.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {files.map((file, index) => (
-            <div key={index} className="relative aspect-square rounded-md overflow-hidden bg-muted">
+            <div key={`${file.name}-${file.size}-${file.lastModified}`} className="relative aspect-square rounded-md overflow-hidden bg-muted">
               <img
                 src={URL.createObjectURL(file)}
                 alt={`Preview ${index + 1}`}

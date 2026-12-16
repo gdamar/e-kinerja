@@ -23,8 +23,11 @@ export function OfflineTaskPhoto({
   useEffect(() => {
     let active = true;
     let objectUrl: string | null = null;
-    setImageSource(null);
-    setIsUnavailable(false);
+    queueMicrotask(() => {
+      if (!active) return;
+      setImageSource(null);
+      setIsUnavailable(false);
+    });
 
     const showBlob = (blob: Blob) => {
       objectUrl = URL.createObjectURL(blob);

@@ -85,6 +85,11 @@ export default function PenilaianListPage() {
   };
 
   // Calculate stats
+  const [currentPeriod] = useState(() => ({
+    bulan: new Date().getMonth() + 1,
+    tahun: new Date().getFullYear(),
+  }));
+
   const stats = {
     total: penilaianList?.length || 0,
     rataRata:
@@ -93,8 +98,8 @@ export default function PenilaianListPage() {
           penilaianList.length
         : 0,
     petugasDinilai: new Set(penilaianList?.map((p) => p.id_petugas)).size || 0,
-    bulanIni: new Date().getMonth() + 1,
-    tahunIni: new Date().getFullYear(),
+    bulanIni: currentPeriod.bulan,
+    tahunIni: currentPeriod.tahun,
   };
 
   return (
