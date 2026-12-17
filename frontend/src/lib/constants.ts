@@ -2,6 +2,8 @@ export const APP_NAME = 'E-Kinerja';
 
 export const ROUTES = {
   LOGIN: '/login',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
   DASHBOARD: '/dashboard',
   TUGAS: '/tugas',
   TUGAS_DETAIL: '/tugas/:id',

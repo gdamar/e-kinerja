@@ -115,17 +115,54 @@ export function Sidebar() {
         {/* User & Collapse */}
         <div className="p-2 border-t space-y-2">
           {/* User */}
-          <div className={cn('flex items-center gap-3 px-3 py-2', isCollapsed && 'justify-center')}>
-            <Avatar size="sm">
-              <AvatarFallback>{activeProfile?.nama_phl?.slice(0, 2).toUpperCase() || 'U'}</AvatarFallback>
-            </Avatar>
-            {!isCollapsed && (
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{activeProfile?.nama_phl || 'User'}</p>
-                <p className="text-xs text-foreground truncate">{activeProfile?.role?.nama_role === 'petugas'? 'Petugas': activeProfile?.role?.nama_role === 'operator' ? 'Operator' : activeProfile?.role?.nama_role === 'kepala_sesi' ? 'Kepala Seksi' : ''}</p>
-              </div>
-            )}
-          </div>
+          {(() => {
+            const isProfileActive = location.pathname.startsWith(ROUTES.PROFILE);
+            const userName = activeProfile?.nama_phl || 'User';
+            const roleLabel =
+              activeProfile?.role?.nama_role === 'petugas'
+                ? 'Petugas'
+                : activeProfile?.role?.nama_role === 'operator'
+                  ? 'Operator'
+                  : activeProfile?.role?.nama_role === 'kepala_sesi'
+                    ? 'Kepala Seksi'
+                    : '';
+
+            const profileLink = (
+              <NavLink
+                to={ROUTES.PROFILE}
+                onClick={(e) => handleOfflineLinkClick(e, ROUTES.PROFILE)}
+                aria-label={`Profil ${userName}`}
+                className={cn(
+                  'flex items-center gap-3 rounded-lg px-3 py-2 transition-colors',
+                  isProfileActive
+                    ? 'bg-primary/10 text-primary'
+                    : 'text-foreground hover:bg-primary/10 hover:text-primary',
+                  isCollapsed && 'justify-center px-0 w-10 mx-auto'
+                )}
+              >
+                <Avatar size="sm">
+                  <AvatarFallback>{activeProfile?.nama_phl?.slice(0, 2).toUpperCase() || 'U'}</AvatarFallback>
+                </Avatar>
+                {!isCollapsed && (
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">{userName}</p>
+                    <p className="text-xs text-foreground truncate">{roleLabel}</p>
+                  </div>
+                )}
+              </NavLink>
+            );
+
+            if (isCollapsed) {
+              return (
+                <Tooltip delayDuration={0}>
+                  <TooltipTrigger asChild>{profileLink}</TooltipTrigger>
+                  <TooltipContent side="right">Profil ({userName})</TooltipContent>
+                </Tooltip>
+              );
+            }
+
+            return profileLink;
+          })()}
 
           {/* Collapse Toggle */}
           <Button

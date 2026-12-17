@@ -7,11 +7,27 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, error, icon, ...props }, ref) => {
+  (
+    {
+      className,
+      type,
+      error,
+      icon,
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
+      ...props
+    },
+    ref
+  ) => {
+    const errorId = React.useId();
+
     return (
       <div className="relative">
         {icon && (
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+          <div
+            aria-hidden="true"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          >
             {icon}
           </div>
         )}
@@ -24,10 +40,18 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             className
           )}
           ref={ref}
+          aria-describedby={
+            error
+              ? [ariaDescribedBy, errorId].filter(Boolean).join(' ')
+              : ariaDescribedBy
+          }
+          aria-invalid={error ? true : ariaInvalid}
           {...props}
         />
         {error && (
-          <p className="mt-1 text-sm text-status-error">{error}</p>
+          <p id={errorId} className="mt-1 text-sm text-status-error">
+            {error}
+          </p>
         )}
       </div>
     );
