@@ -6,7 +6,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
   { files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"], plugins: { js }, extends: ["js/recommended"], languageOptions: { globals: globals.browser } },
-  globalIgnores(["**/dist/*", "**/dev-dist/*"]),
+  globalIgnores(["**/dist/*", "**/dev-dist/*", "client/**"]),
   tseslint.configs.recommended,
   eslintReact.configs["recommended-typescript"],
 ]);
