@@ -39,18 +39,4 @@ export const targetMarkerIcon = L.divIcon({
   popupAnchor: [0, -32],
 });
 
-interface NominatimReverseResponse {
-  display_name?: string;
-}
-
-/** Reverse geocode coordinates to a human-readable address via Nominatim. */
-export async function reverseGeocode(lat: number, lng: number): Promise<string | null> {
-  const response = await fetch(
-    `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
-  );
-  if (!response.ok) {
-    throw new Error('Geocoding failed');
-  }
-  const data: NominatimReverseResponse = await response.json();
-  return data.display_name ?? null;
-}
+export { reverseGeocode } from './geocoding';

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin, Camera, FileText, CalendarClock, Pencil, Trash2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,7 +19,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { TugasLogForm } from '@/components/features/tugas/TugasLogForm';
 import { OfflineTaskPhoto } from '@/components/features/tugas/OfflineTaskPhoto';
 import { ROUTES, ROLE_CODES, MAX_RADIUS_TUGAS_METER } from '@/lib/constants';
 import { formatDate, formatDateTime, statusToVariant, isTaskForToday, calculateDistance } from '@/lib/utils';
@@ -29,6 +28,12 @@ import { useToast } from '@/hooks/useToast';
 import { OfflineStatusNotice } from '@/components/shared/OfflineStatusNotice';
 import { OfflineTaskDataUnavailableError } from '@/lib/offline-task-cache';
 import type { TahapanTugas } from '@/types';
+
+const TugasLogForm = lazy(() =>
+  import('@/components/features/tugas/TugasLogForm').then((module) => ({
+    default: module.TugasLogForm,
+  }))
+);
 
 export default function TugasDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -227,18 +232,26 @@ export default function TugasDetailPage() {
                 <DialogHeader>
                   <DialogTitle>Submit progress {nextStage.toLowerCase()}</DialogTitle>
                 </DialogHeader>
-                <TugasLogForm
-                  tugasId={tugas.id}
-                  petugasId={profile?.id}
-                  tahap={nextStage!}
-                  tanggalTugas={tugas.tanggal_tugas}
-                  targetLocation={
-                    tugas.latitude && tugas.longitude
-                      ? { latitude: tugas.latitude, longitude: tugas.longitude }
-                      : null
+                <Suspense
+                  fallback={
+                    <div className="p-4 text-sm text-muted-foreground">
+                      Memuat formulir laporan...
+                    </div>
                   }
-                  onSuccess={() => setIsFormOpen(false)}
-                />
+                >
+                  <TugasLogForm
+                    tugasId={tugas.id}
+                    petugasId={profile?.id}
+                    tahap={nextStage!}
+                    tanggalTugas={tugas.tanggal_tugas}
+                    targetLocation={
+                      tugas.latitude && tugas.longitude
+                        ? { latitude: tugas.latitude, longitude: tugas.longitude }
+                        : null
+                    }
+                    onSuccess={() => setIsFormOpen(false)}
+                  />
+                </Suspense>
               </DialogContent>
             </Dialog>
           ) : !isToday ? (
@@ -318,6 +331,8 @@ export default function TugasDetailPage() {
                             src={url}
                             alt={`Foto ${idx + 1}`}
                             className="h-20 w-20 object-cover rounded-md shrink-0"
+                            loading="lazy"
+                            decoding="async"
                           />
                         )
                       ))}

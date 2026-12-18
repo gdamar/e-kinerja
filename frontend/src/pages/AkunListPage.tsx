@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Plus, Users, Filter, X, Key, UserX, UserCheck, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Autocomplete } from '@/components/ui/autocomplete';
 import {
   Select,
   SelectContent,
@@ -41,6 +40,12 @@ import { useMasterPetugas } from '@/hooks/useMasterPetugas';
 import { useToast } from '@/hooks/useToast';
 import { formatDate } from '@/lib/utils';
 
+const Autocomplete = lazy(() =>
+  import('@/components/ui/autocomplete').then((module) => ({
+    default: module.Autocomplete,
+  }))
+);
+
 export default function AkunListPage() {
   const { toast } = useToast();
   const [showFilters, setShowFilters] = useState(false);
@@ -48,9 +53,13 @@ export default function AkunListPage() {
     role: null as string | null,
     status: null as 'active' | 'banned' | null,
   });
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
   const { data: akunList, isLoading } = useAkunList(filters);
-  const { data: petugasList } = useMasterPetugas({ statusAktif: true });
+  const {
+    data: petugasList,
+    isLoading: isLoadingPetugas,
+  } = useMasterPetugas({ statusAktif: true }, createDialogOpen);
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
   const resetPassword = useResetPassword();
@@ -60,7 +69,6 @@ export default function AkunListPage() {
   const [openActionId, setOpenActionId] = useState<string | null>(null);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AkunUser | null>(null);
   const [newPassword, setNewPassword] = useState('');
   const [createForm, setCreateForm] = useState({
@@ -227,24 +235,35 @@ export default function AkunListPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="petugas">Petugas</Label>
-                    <Autocomplete
-                      id="petugas"
-                      value={petugasSearch}
-                      onValueChange={(val) => {
-                        setPetugasSearch(val);
-                        if (!val) {
-                          setCreateForm((f) => ({ ...f, id_petugas: '' }));
-                        }
-                      }}
-                      options={petugasOptions}
-                      onSelect={(option) => {
-                        setCreateForm((f) => ({ ...f, id_petugas: option.value }));
-                        setPetugasSearch(option.label);
-                      }}
-                      placeholder="Cari nama, NIK, atau email petugas..."
-                      emptyMessage="Petugas tidak ditemukan"
-                      modal
-                    />
+                    <Suspense
+                      fallback={
+                        <div
+                          className="h-10 flex items-center rounded-md border bg-background px-3 text-sm text-foreground"
+                        >
+                          Memuat pencarian petugas...
+                        </div>
+                      }
+                    >
+                      <Autocomplete
+                        id="petugas"
+                        value={petugasSearch}
+                        onValueChange={(val) => {
+                          setPetugasSearch(val);
+                          if (!val) {
+                            setCreateForm((f) => ({ ...f, id_petugas: '' }));
+                          }
+                        }}
+                        options={petugasOptions}
+                        isLoading={isLoadingPetugas}
+                        onSelect={(option) => {
+                          setCreateForm((f) => ({ ...f, id_petugas: option.value }));
+                          setPetugasSearch(option.label);
+                        }}
+                        placeholder="Cari nama, NIK, atau email petugas..."
+                        emptyMessage="Petugas tidak ditemukan"
+                        modal
+                      />
+                    </Suspense>
                   </div>
                 </div>
                 <DialogFooter className="gap-2 sm:gap-0">
@@ -330,25 +349,38 @@ export default function AkunListPage() {
       )}
 
       {/* Stats */}
-      {akunList && akunList.length > 0 && (
+      {(isLoading || Boolean(akunList?.length)) && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <StatCard label="Total Akun" value={akunList.length} />
-          <StatCard
-            label="Aktif"
-            value={akunList.filter((u) => !u.banned).length}
-          />
-          <StatCard
-            label="Dinonaktifkan"
-            value={akunList.filter((u) => u.banned).length}
-          />
-          <StatCard
-            label="Login Terakhir"
-            value={
-              akunList.find((u) => u.last_sign_in_at)
-                ? formatDate(akunList.find((u) => u.last_sign_in_at)!.last_sign_in_at!)
-                : '-'
-            }
-          />
+          {isLoading ? (
+            Array.from({ length: 4 }, (_, index) => (
+              <Card key={index}>
+                <CardContent className="p-4 space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-8 w-16" />
+                </CardContent>
+              </Card>
+            ))
+          ) : akunList ? (
+            <>
+              <StatCard label="Total Akun" value={akunList.length} />
+              <StatCard
+                label="Aktif"
+                value={akunList.filter((u) => !u.banned).length}
+              />
+              <StatCard
+                label="Dinonaktifkan"
+                value={akunList.filter((u) => u.banned).length}
+              />
+              <StatCard
+                label="Login Terakhir"
+                value={
+                  akunList.find((u) => u.last_sign_in_at)
+                    ? formatDate(akunList.find((u) => u.last_sign_in_at)!.last_sign_in_at!)
+                    : '-'
+                }
+              />
+            </>
+          ) : null}
         </div>
       )}
 

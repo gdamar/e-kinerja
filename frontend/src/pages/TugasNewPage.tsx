@@ -248,6 +248,7 @@ export default function TugasNewPage() {
                 value={watchAlamat || ''}
                 latitude={watchLatitude}
                 longitude={watchLongitude}
+                deferMap
                 error={errors.alamat?.message}
                 onChange={({ alamat, latitude, longitude }) => {
                   setValue('alamat', alamat, { shouldValidate: true });
