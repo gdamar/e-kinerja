@@ -7,7 +7,7 @@ interface PetugasFilters {
   statusAktif?: boolean | null;
 }
 
-export function useMasterPetugas(filters?: PetugasFilters) {
+export function useMasterPetugas(filters?: PetugasFilters, enabled = true) {
   return useQuery({
     queryKey: ['master_petugas', 'list', filters],
     queryFn: async (): Promise<MasterPetugas[]> => {
@@ -30,6 +30,7 @@ export function useMasterPetugas(filters?: PetugasFilters) {
       if (error) throw error;
       return data || [];
     },
+    enabled,
   });
 }
 

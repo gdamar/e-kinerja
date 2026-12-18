@@ -25,6 +25,7 @@ Gunakan perintah standar berikut saat mengembangkan, memverifikasi, atau menguji
 
 ```bash
 # Menjalankan development server
+# Script dev menjalankan lint terlebih dahulu.
 bun dev
 # atau: npm run dev
 
@@ -37,6 +38,7 @@ bun run lint
 # atau: npm run lint
 
 # Build production
+# Script build menjalankan lint sebelum typecheck dan build.
 bun run build
 # atau: npm run build
 
@@ -144,6 +146,7 @@ Aplikasi memiliki pembagian hak akses menggunakan `RoleGate` dan konstanta `ROLE
 2. **Cek Responsivitas**: Karena aplikasi digunakan oleh petugas lapangan melalui perangkat seluler, pastikan elemen interaktif (dialog/modal, form, tombol) ramah sentuhan (*touch-friendly*) dan tidak terpotong (*overflow*) pada layar sempit.
 3. **Validasi Mandiri**: Jalankan `bun run typecheck` atau `bun run build` setelah melakukan pengeditan berkas kode TypeScript.
 4. **Catatan Masalah**: Pantau [.agents/todo.md](file:///home/ketszu/Documents/tugasakhir/e-kinerja/frontend/.agents/todo.md) untuk melihat daftar pekerjaan/bug aktif dan perbarui dokumen tersebut jika bug telah terselesaikan.
+5. **Lint Sebelum Build**: Jika tahap lint pada `bun run build` atau `npm run build` gagal, perbaiki seluruh error lint terlebih dahulu. Jalankan ulang build hanya setelah lint berhasil.
 
 ## 7. Status Progres Proyek (6 Desember 2026)
 

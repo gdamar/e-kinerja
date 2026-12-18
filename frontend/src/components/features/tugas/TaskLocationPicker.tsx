@@ -1,11 +1,14 @@
-import { useState, useEffect, useMemo } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
-import type { LatLngExpression } from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { MapPin, Navigation } from 'lucide-react';
+import { lazy, Suspense, useState, useEffect, useMemo } from 'react';
+import { Map, MapPin, Navigation } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Autocomplete, type AutocompleteOption } from '@/components/ui/autocomplete';
-import { targetMarkerIcon, reverseGeocode } from '@/lib/leaflet';
+import { reverseGeocode } from '@/lib/geocoding';
+
+const TaskLocationMap = lazy(() =>
+  import('./TaskLocationMap').then((module) => ({
+    default: module.TaskLocationMap,
+  }))
+);
 
 interface NominatimSearchResult {
   place_id: number;
@@ -14,32 +17,14 @@ interface NominatimSearchResult {
   lon: string;
 }
 
-interface TaskLocationPickerProps {
+export interface TaskLocationPickerProps {
   value: string;
   latitude?: number | null;
   longitude?: number | null;
   onChange: (location: { alamat: string; latitude: number; longitude: number }) => void;
   error?: string;
   disabled?: boolean;
-}
-
-// Helper component to pan/zoom map programmatically
-function MapController({ center }: { center: LatLngExpression }) {
-  const map = useMap();
-  useEffect(() => {
-    map.flyTo(center, 16, { duration: 1 });
-  }, [center, map]);
-  return null;
-}
-
-// Helper component to handle click on map
-function MapClickHandler({ onLocationSelect }: { onLocationSelect: (lat: number, lng: number) => void }) {
-  useMapEvents({
-    click(e) {
-      onLocationSelect(e.latlng.lat, e.latlng.lng);
-    },
-  });
-  return null;
+  deferMap?: boolean;
 }
 
 export function TaskLocationPicker({
@@ -49,31 +34,38 @@ export function TaskLocationPicker({
   onChange,
   error,
   disabled = false,
+  deferMap = false,
 }: TaskLocationPickerProps) {
   const [query, setQuery] = useState(value || '');
   const [suggestions, setSuggestions] = useState<NominatimSearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [shouldSearch, setShouldSearch] = useState(false);
+  const [isMapOpen, setIsMapOpen] = useState(!deferMap);
 
   // Default coordinate (Jakarta center if not set)
   const currentLat = latitude ?? -6.2;
   const currentLng = longitude ?? 106.8;
   const hasCoords = latitude !== undefined && latitude !== null && longitude !== undefined && longitude !== null;
 
-  const markerPosition: LatLngExpression = useMemo(
-    () => [currentLat, currentLng],
-    [currentLat, currentLng]
-  );
-
   // Keep query input in sync when value changes externally (e.g. form reset)
   useEffect(() => {
     const frameId = requestAnimationFrame(() => {
       setQuery(value || '');
+      setShouldSearch(false);
     });
     return () => cancelAnimationFrame(frameId);
   }, [value]);
 
-  // Search address using Nominatim OpenStreetMap with debounced effect
+  // Search only after the user edits the address, not when loading a saved value.
   useEffect(() => {
+    if (deferMap && !shouldSearch) {
+      const frameId = requestAnimationFrame(() => {
+        setSuggestions([]);
+        setIsSearching(false);
+      });
+      return () => cancelAnimationFrame(frameId);
+    }
+
     const trimmed = query.trim();
     if (!trimmed || trimmed.length < 3) {
       const frameId = requestAnimationFrame(() => {
@@ -120,11 +112,12 @@ export function TaskLocationPicker({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [query, shouldSearch, deferMap]);
 
   const handleSelectSuggestion = (item: NominatimSearchResult) => {
     const lat = parseFloat(item.lat);
     const lon = parseFloat(item.lon);
+    setShouldSearch(false);
     setQuery(item.display_name);
     onChange({
       alamat: item.display_name,
@@ -146,6 +139,7 @@ export function TaskLocationPicker({
   // Reverse geocode when clicking on map
   const handleMapClick = async (lat: number, lng: number) => {
     if (disabled) return;
+    setShouldSearch(false);
     try {
       const displayName = await reverseGeocode(lat, lng);
       const address = displayName || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
@@ -207,7 +201,10 @@ export function TaskLocationPicker({
       <Autocomplete<NominatimSearchResult>
         id="alamat"
         value={query}
-        onValueChange={setQuery}
+        onValueChange={(nextQuery) => {
+          setQuery(nextQuery);
+          setShouldSearch(true);
+        }}
         options={suggestionOptions}
         shouldFilter={false}
         isLoading={isSearching}
@@ -229,65 +226,69 @@ export function TaskLocationPicker({
       />
 
       {/* Coordinate & Map Helper */}
-      <div className="rounded-lg overflow-hidden border bg-muted/20 relative z-10">
-        <div className="h-[220px] w-full relative">
-          <MapContainer
-            center={markerPosition}
-            zoom={hasCoords ? 16 : 13}
-            scrollWheelZoom={false}
-            style={{ height: '100%', width: '100%' }}
+      <div className="rounded-lg border bg-muted/20 relative z-10">
+        {deferMap && (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full justify-start rounded-b-none bg-background"
+            onClick={() => setIsMapOpen((open) => !open)}
+            disabled={disabled}
           >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            {hasCoords && (
-              <>
-                <Marker
-                  position={markerPosition}
-                  icon={targetMarkerIcon}
-                  draggable={!disabled}
-                  eventHandlers={{
-                    dragend: (e) => {
-                      const marker = e.target;
-                      const position = marker.getLatLng();
-                      handleMapClick(position.lat, position.lng);
-                    },
-                  }}
-                >
-                  <Popup>
-                    <div className="text-xs p-1">
-                      <p className="font-semibold text-primary">Titik Lokasi Tugas</p>
-                      <p className="mt-0.5">{query || 'Lokasi terpilih'}</p>
-                      <p className="text-foreground mt-1 font-mono">
-                        {currentLat.toFixed(6)}, {currentLng.toFixed(6)}
-                      </p>
-                    </div>
-                  </Popup>
-                </Marker>
-                <MapController center={markerPosition} />
-              </>
-            )}
-            <MapClickHandler onLocationSelect={handleMapClick} />
-          </MapContainer>
+            <Map className="h-4 w-4 mr-2" />
+            {isMapOpen ? 'Sembunyikan peta' : 'Tampilkan peta untuk memilih titik'}
+          </Button>
+        )}
+
+        <div id="task-location-map" hidden={!isMapOpen}>
+          {isMapOpen && (
+            <Suspense
+              fallback={
+                <div className="h-[220px] flex items-center justify-center bg-muted text-sm text-foreground">
+                  Memuat peta lokasi...
+                </div>
+              }
+            >
+              <TaskLocationMap
+                latitude={currentLat}
+                longitude={currentLng}
+                hasCoords={hasCoords}
+                disabled={disabled}
+                query={query}
+                onLocationSelect={handleMapClick}
+              />
+            </Suspense>
+          )}
         </div>
 
-        {/* Selected Coordinates Footer */}
-        <div className="p-2.5 bg-muted/40 border-t flex items-center justify-between text-xs text-foreground">
-          <div className="flex items-center gap-1.5 truncate">
+        {deferMap ? (
+          <div className="p-2.5 bg-muted/40 border-t flex items-center gap-1.5 text-xs text-foreground">
             <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
             {hasCoords ? (
               <span className="font-mono truncate">
                 Koordinat: {currentLat.toFixed(6)}, {currentLng.toFixed(6)}
               </span>
             ) : (
-              <span>Klik pada peta atau cari alamat untuk menentukan titik tugas</span>
+              <span>Cari alamat atau tampilkan peta untuk menentukan titik tugas</span>
             )}
           </div>
-          <span className="text-[11px] shrink-0 text-foreground italic">
-            *Bisa diklik/geser langsung di peta
-          </span>
-        </div>
+        ) : (
+          <div className="p-2.5 bg-muted/40 border-t flex items-center justify-between text-xs text-foreground">
+            <div className="flex items-center gap-1.5 truncate">
+              <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
+              {hasCoords ? (
+                <span className="font-mono truncate">
+                  Koordinat: {currentLat.toFixed(6)}, {currentLng.toFixed(6)}
+                </span>
+              ) : (
+                <span>Klik pada peta atau cari alamat untuk menentukan titik tugas</span>
+              )}
+            </div>
+            <span className="text-[11px] shrink-0 text-foreground italic">
+              *Bisa diklik/geser langsung di peta
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

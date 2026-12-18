@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-import { generateLaporanPdfBlob } from '@/lib/templates/laporan/TemplateLaporan';
 import { useToast } from '@/hooks/useToast';
 import type { LaporanHeader, LaporanTemplateConfig } from '@/types';
 
@@ -58,6 +57,9 @@ export function useLaporanPdfPreview() {
 
       setIsGenerating(true);
       try {
+        const { generateLaporanPdfBlob } = await import(
+          '@/lib/templates/laporan/TemplateLaporan'
+        );
         const blob = await generateLaporanPdfBlob(laporan, templateConfig);
 
         if (isMobile) {

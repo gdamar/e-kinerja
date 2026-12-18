@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   getTaskPhoto,
   saveTaskPhoto,
@@ -17,10 +17,39 @@ export function OfflineTaskPhoto({
   alt,
   className,
 }: OfflineTaskPhotoProps) {
+  const placeholderRef = useRef<HTMLDivElement>(null);
   const [imageSource, setImageSource] = useState<string | null>(null);
   const [isUnavailable, setIsUnavailable] = useState(false);
+  const [shouldLoad, setShouldLoad] = useState(false);
 
   useEffect(() => {
+    if (shouldLoad) return;
+
+    const placeholder = placeholderRef.current;
+    if (!placeholder) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setShouldLoad(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    observer.observe(placeholder);
+
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  useEffect(() => {
+    if (!shouldLoad) return;
+
     let active = true;
     let objectUrl: string | null = null;
     queueMicrotask(() => {
@@ -79,7 +108,7 @@ export function OfflineTaskPhoto({
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [url, userId]);
+  }, [shouldLoad, url, userId]);
 
   if (isUnavailable) {
     return (
@@ -94,7 +123,12 @@ export function OfflineTaskPhoto({
   }
 
   if (!imageSource) {
-    return <div className={`${className} animate-pulse bg-muted`} aria-label="Memuat foto" />;
+    return (
+      <div
+        ref={placeholderRef}
+        className={`${className} animate-pulse bg-muted`}
+      />
+    );
   }
 
   return (
@@ -102,6 +136,8 @@ export function OfflineTaskPhoto({
       src={imageSource}
       alt={alt}
       className={className}
+      loading="lazy"
+      decoding="async"
       onError={() => {
         if (!navigator.onLine) setIsUnavailable(true);
       }}
