@@ -1,0 +1,326 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum JenisKelamin {
+  L
+  P
+
+  @@map("jenis_kelamin")
+}
+
+enum TahapanTugas {
+  SEBELUM_PENGERJAAN @map("Sebelum pengerjaan")
+  DALAM_PENGERJAAN   @map("Dalam pengerjaan")
+  SETELAH_PENGERJAAN @map("Setelah pengerjaan")
+
+  @@map("tahapan_tugas")
+}
+
+enum StatusTugas {
+  Menunggu
+  Proses
+  Selesai
+
+  @@map("status_tugas")
+}
+
+enum JenisCuti {
+  Tahunan
+  Sakit
+  ALASAN_PENTING @map("Alasan Penting")
+
+  @@map("jenis_cuti")
+}
+
+enum StatusApproval {
+  Menunggu
+  Disetujui
+  Ditangguhkan
+  TIDAK_DISETUJUI @map("Tidak Disetujui")
+
+  @@map("status_approval")
+}
+
+enum KodePekerjaanEnum {
+  KODE_1 @map("1")
+  KODE_2 @map("2")
+  KODE_3 @map("3")
+  KODE_4 @map("4")
+  KODE_5 @map("5")
+  KODE_6 @map("6")
+
+  @@map("kode_pekerjaan_enum")
+}
+
+enum JenisLaporanEnum {
+  harian
+  trimester
+
+  @@map("jenis_laporan_enum")
+}
+
+enum StatusLaporanEnum {
+  menunggu
+  disetujui
+
+  @@map("status_laporan_enum")
+}
+
+model Role {
+  id        Int             @id @default(autoincrement())
+  namaRole  String          @unique @map("nama_role") @db.VarChar(50)
+  createdAt DateTime?       @default(now()) @map("created_at") @db.Timestamptz()
+  petugas   MasterPetugas[]
+
+  @@map("roles")
+}
+
+model MasterPetugas {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idPhl        String       @unique @map("id_phl") @db.VarChar(50)
+  namaPhl      String       @map("nama_phl") @db.VarChar(255)
+  jenisKelamin JenisKelamin @map("jenis_kelamin")
+  nik          String       @db.VarChar(16)
+  alamat       String?
+  noTelp       String?      @map("no_telp") @db.VarChar(20)
+  email        String?      @unique @db.VarChar(255)
+  passwordHash String?      @map("password_hash") @db.VarChar(255)
+  roleId       Int          @map("role_id")
+  statusAktif  Boolean?     @default(true) @map("status_aktif")
+  ttdUrl       String?      @map("ttd_url")
+  createdAt    DateTime?    @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt    DateTime?    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+  deletedAt    DateTime?    @map("deleted_at") @db.Timestamptz()
+
+  role                 Role                    @relation(fields: [roleId], references: [id])
+  refreshSessions      RefreshSession[]
+  passwordResetTokens  PasswordResetToken[]
+  tugasHeaderPrimary   TugasHeader[]           @relation("TugasPrimaryPetugas")
+  tugasAssignments     TugasPetugas[]
+  tugasLogs            TugasLog[]
+  cutiDiajukan         Cuti[]                  @relation("CutiPetugas")
+  cutiDisetujui        Cuti[]                  @relation("CutiApprover")
+  penilaianDiterima    Penilaian[]             @relation("PenilaianPetugas")
+  penilaianDiberikan   Penilaian[]             @relation("PenilaianOperator")
+  laporanDibuat        LaporanHeader[]         @relation("LaporanOperator")
+  laporanDisetujui     LaporanHeader[]         @relation("LaporanKepalaSeksi")
+  templateConfigUpdate LaporanTemplateConfig[]
+
+  @@index([roleId], map: "idx_master_petugas_role")
+  @@index([statusAktif], map: "idx_master_petugas_status")
+  @@index([nik], map: "idx_master_petugas_nik")
+  @@map("master_petugas")
+}
+
+model RefreshSession {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  petugasId String    @map("petugas_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz()
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz()
+  userAgent String?   @map("user_agent")
+  ipAddress String?   @map("ip_address") @db.VarChar(64)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  petugas MasterPetugas @relation(fields: [petugasId], references: [id], onDelete: Cascade)
+
+  @@index([petugasId], map: "idx_refresh_sessions_petugas")
+  @@map("refresh_sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  petugasId String    @map("petugas_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz()
+  usedAt    DateTime? @map("used_at") @db.Timestamptz()
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  petugas MasterPetugas @relation(fields: [petugasId], references: [id], onDelete: Cascade)
+
+  @@index([petugasId], map: "idx_password_reset_tokens_petugas")
+  @@map("password_reset_tokens")
+}
+
+model TugasHeader {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idPetugas          String             @map("id_petugas") @db.Uuid
+  judulTugas         String             @map("judul_tugas") @db.VarChar(255)
+  alamat             String?            @db.VarChar(500)
+  tanggalTugas       DateTime           @default(dbgenerated("CURRENT_DATE")) @map("tanggal_tugas") @db.Date
+  statusTugas        StatusTugas?       @default(Menunggu) @map("status_tugas")
+  latitude           Decimal?           @db.Decimal(10, 8)
+  longitude          Decimal?           @db.Decimal(11, 8)
+  kode               KodePekerjaanEnum?
+  sumberInformasi    String?            @map("sumber_informasi")
+  kondisiLapanganUrl String?            @map("kondisi_lapangan_url")
+  createdAt          DateTime?          @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt          DateTime?          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+  deletedAt          DateTime?          @map("deleted_at") @db.Timestamptz()
+
+  primaryPetugas MasterPetugas  @relation("TugasPrimaryPetugas", fields: [idPetugas], references: [id])
+  assignments    TugasPetugas[]
+  logs           TugasLog[]
+  laporanItems   LaporanItem[]
+
+  @@index([idPetugas], map: "idx_tugas_header_petugas")
+  @@index([tanggalTugas], map: "idx_tugas_header_tanggal")
+  @@index([statusTugas], map: "idx_tugas_header_status")
+  @@index([latitude, longitude], map: "idx_tugas_header_coords")
+  @@map("tugas_header")
+}
+
+model TugasPetugas {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idTugas     String      @map("id_tugas") @db.Uuid
+  idPetugas   String      @map("id_petugas") @db.Uuid
+  statusTugas StatusTugas @default(Menunggu) @map("status_tugas")
+  createdAt   DateTime?   @default(now()) @map("created_at") @db.Timestamptz()
+
+  tugas   TugasHeader   @relation(fields: [idTugas], references: [id], onDelete: Cascade)
+  petugas MasterPetugas @relation(fields: [idPetugas], references: [id], onDelete: Cascade)
+
+  @@unique([idTugas, idPetugas])
+  @@index([statusTugas], map: "idx_tugas_petugas_status")
+  @@map("tugas_petugas")
+}
+
+model TugasLog {
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idTugas   String       @map("id_tugas") @db.Uuid
+  idPetugas String?      @map("id_petugas") @db.Uuid
+  tahapan   TahapanTugas
+  latitude  Decimal      @db.Decimal(10, 8)
+  longitude Decimal      @db.Decimal(11, 8)
+  deskripsi String?
+  urlFoto   Json         @map("url_foto")
+  createdAt DateTime?    @default(now()) @map("created_at") @db.Timestamptz()
+
+  tugas        TugasHeader   @relation(fields: [idTugas], references: [id], onDelete: Cascade)
+  petugas      MasterPetugas? @relation(fields: [idPetugas], references: [id], onDelete: Cascade)
+  laporanItems LaporanItem[]
+
+  @@index([idTugas], map: "idx_tugas_log_tugas")
+  @@index([idPetugas], map: "idx_tugas_log_petugas")
+  @@index([tahapan], map: "idx_tugas_log_tahapan")
+  @@map("tugas_log")
+}
+
+model Cuti {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idPetugas       String          @map("id_petugas") @db.Uuid
+  jenisCuti       JenisCuti       @map("jenis_cuti")
+  tglMulai        DateTime        @map("tgl_mulai") @db.Date
+  tglSelesai      DateTime        @map("tgl_selesai") @db.Date
+  alasan          String?
+  lampiranUrl     String?         @map("lampiran_url") @db.VarChar(500)
+  statusApproval  StatusApproval? @default(Menunggu) @map("status_approval")
+  approvedBy      String?         @map("approved_by") @db.Uuid
+  catatanOperator String?         @map("catatan_operator")
+  createdAt       DateTime?       @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime?       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  petugas  MasterPetugas  @relation("CutiPetugas", fields: [idPetugas], references: [id])
+  approver MasterPetugas? @relation("CutiApprover", fields: [approvedBy], references: [id])
+
+  @@index([idPetugas], map: "idx_cuti_petugas")
+  @@index([statusApproval], map: "idx_cuti_status")
+  @@index([tglMulai, tglSelesai], map: "idx_cuti_tanggal")
+  @@map("cuti")
+}
+
+model Penilaian {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idPetugas             String    @map("id_petugas") @db.Uuid
+  idOperator            String    @map("id_operator") @db.Uuid
+  periodeBulan          Int       @map("periode_bulan")
+  periodeTahun          Int       @map("periode_tahun")
+  skorDisplinKehadiran  Decimal   @map("skor_displin_kehadiran") @db.Decimal(5, 2)
+  skorTanggungJawab     Decimal   @map("skor_tanggung_jawab") @db.Decimal(5, 2)
+  skorKepatuhan         Decimal   @map("skor_kepatuhan") @db.Decimal(5, 2)
+  totalNilai            Decimal?  @map("total_nilai") @db.Decimal(5, 2)
+  catatan               String?
+  createdAt             DateTime? @default(now()) @map("created_at") @db.Timestamptz()
+
+  petugas  MasterPetugas      @relation("PenilaianPetugas", fields: [idPetugas], references: [id])
+  operator MasterPetugas      @relation("PenilaianOperator", fields: [idOperator], references: [id])
+  bandings PenilaianBanding[]
+
+  @@unique([idPetugas, idOperator, periodeBulan, periodeTahun])
+  @@index([idPetugas], map: "idx_penilaian_petugas")
+  @@index([periodeTahun, periodeBulan], map: "idx_penilaian_periode")
+  @@map("penilaian")
+}
+
+model PenilaianBanding {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idPenilaian     String    @map("id_penilaian") @db.Uuid
+  catatanPetugas  String    @map("catatan_petugas")
+  catatanOperator String?   @map("catatan_operator")
+  lampiranUrl     String?   @map("lampiran_url") @db.VarChar(500)
+  status          String    @default("Menunggu") @db.VarChar(20)
+  createdAt       DateTime? @default(now()) @map("created_at") @db.Timestamptz()
+  reviewedAt      DateTime? @map("reviewed_at") @db.Timestamptz()
+
+  penilaian Penilaian @relation(fields: [idPenilaian], references: [id], onDelete: Cascade)
+
+  @@index([idPenilaian], map: "idx_penilaian_banding_penilaian")
+  @@index([status], map: "idx_penilaian_banding_status")
+  @@map("penilaian_banding")
+}
+
+model LaporanTemplateConfig {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  namaLurah String   @map("nama_lurah") @db.VarChar
+  nipLurah  String   @map("nip_lurah") @db.VarChar
+  updatedBy String?  @map("updated_by") @db.Uuid
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  updater MasterPetugas? @relation(fields: [updatedBy], references: [id])
+
+  @@map("laporan_template_config")
+}
+
+model LaporanHeader {
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jenisLaporan   JenisLaporanEnum  @map("jenis_laporan")
+  kelurahan      String            @db.VarChar
+  tanggalLaporan DateTime          @map("tanggal_laporan") @db.Date
+  periodeAkhir   DateTime?         @map("periode_akhir") @db.Date
+  status         StatusLaporanEnum @default(menunggu)
+  idOperator     String            @map("id_operator") @db.Uuid
+  idKepalaSeksi  String?           @map("id_kepala_seksi") @db.Uuid
+  approvedAt     DateTime?         @map("approved_at") @db.Timestamptz()
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz()
+  deletedAt      DateTime?         @map("deleted_at") @db.Timestamptz()
+
+  operator    MasterPetugas  @relation("LaporanOperator", fields: [idOperator], references: [id])
+  kepalaSeksi MasterPetugas? @relation("LaporanKepalaSeksi", fields: [idKepalaSeksi], references: [id])
+  items       LaporanItem[]
+
+  @@map("laporan_header")
+}
+
+model LaporanItem {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  idLaporan     String   @map("id_laporan") @db.Uuid
+  idTugas       String   @map("id_tugas") @db.Uuid
+  idTugasLog    String?  @map("id_tugas_log") @db.Uuid
+  nomorUrut     Int      @map("nomor_urut")
+  fotoProsesUrl Json?    @map("foto_proses_url")
+  keterangan    String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  laporan  LaporanHeader @relation(fields: [idLaporan], references: [id], onDelete: Cascade)
+  tugas    TugasHeader   @relation(fields: [idTugas], references: [id], onDelete: Restrict)
+  tugasLog TugasLog?     @relation(fields: [idTugasLog], references: [id], onDelete: SetNull)
+
+  @@unique([idLaporan, idTugas])
+  @@map("laporan_item")
+}

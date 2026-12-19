@@ -1,0 +1,2198 @@
+openapi: 3.1.0
+info:
+  title: E-Kinerja Backend API
+  version: 1.0.0
+  description: |
+    REST contract for the NestJS service replacing direct Supabase database and
+    Auth access from the frontend. Supabase Storage remains the file provider,
+    accessed only by the backend. Payload field names and domain status values
+    follow the current frontend and PostgreSQL schema unless noted otherwise.
+    Unexpected service failures return a generic 500 ApiError with code INTERNAL_ERROR.
+servers:
+  - url: http://localhost:3000/v1
+    description: Replace with the deployed API base URL.
+security:
+  - bearerAuth: []
+tags:
+  - name: Authentication
+  - name: Dashboard
+  - name: Tugas
+  - name: Petugas
+  - name: Akun
+  - name: Cuti
+  - name: Penilaian
+  - name: Laporan
+
+paths:
+  /auth/sign-in:
+    post:
+      tags: [Authentication]
+      summary: Sign in with email and password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignInRequest'
+      responses:
+        '200':
+          description: Authenticated session and resolved staff profile.
+          headers:
+            Set-Cookie:
+              description: Secure, HttpOnly, SameSite refresh-token cookie.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSession'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/refresh:
+    post:
+      tags: [Authentication]
+      summary: Rotate an access/refresh token pair
+      security: []
+      responses:
+        '200':
+          description: Refreshed session.
+          headers:
+            Set-Cookie:
+              description: Rotated Secure, HttpOnly, SameSite refresh-token cookie.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSession'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/sign-out:
+    post:
+      tags: [Authentication]
+      summary: Revoke the current refresh token
+      responses:
+        '204':
+          description: Session revoked.
+          headers:
+            Set-Cookie:
+              description: Clears the refresh-token cookie.
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/me:
+    get:
+      tags: [Authentication]
+      summary: Get the authenticated user and petugas profile
+      responses:
+        '200':
+          description: Current user profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/password/forgot:
+    post:
+      tags: [Authentication]
+      summary: Request a password-reset link
+      description: Return a generic response whether or not the email exists.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '202':
+          description: Reset request accepted; body is generic to avoid email enumeration.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+                    const: Jika email terdaftar, link pemulihan akan dikirim.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /auth/password/reset:
+    post:
+      tags: [Authentication]
+      summary: Set a new password using a one-time reset token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '204':
+          description: Password changed and reset token consumed.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/password:
+    patch:
+      tags: [Authentication]
+      summary: Change the current user's password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '204':
+          description: Password changed.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /dashboard/stats:
+    get:
+      tags: [Dashboard]
+      summary: Get tugas totals for a date
+      description: |
+        Staff see all active tugas. The current hook counts only tugas whose
+        primary id_petugas is the Petugas; decide explicitly whether to preserve
+        that behavior or include multi-petugas assignments during cutover.
+      parameters:
+        - name: date
+          in: query
+          description: Defaults to the current date in the configured application timezone.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Counts grouped into the dashboard fields used by the frontend.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStats'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /roles:
+    get:
+      tags: [Petugas]
+      summary: List role definitions
+      responses:
+        '200':
+          description: Roles available for staff administration.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Role'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /petugas:
+    get:
+      tags: [Petugas]
+      summary: List active staff profiles
+      parameters:
+        - name: role_id
+          in: query
+          schema:
+            type: integer
+        - name: status_aktif
+          in: query
+          schema:
+            type: boolean
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Staff profiles ordered by nama_phl; deleted profiles are excluded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Petugas'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Petugas]
+      summary: Create a staff profile
+      description: Operator-only. NIK and email must be unique.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PetugasWrite'
+      responses:
+        '201':
+          description: Created staff profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Petugas'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /petugas/{petugasId}:
+    parameters:
+      - $ref: '#/components/parameters/PetugasId'
+    get:
+      tags: [Petugas]
+      summary: Get one active staff profile
+      responses:
+        '200':
+          description: Staff profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Petugas'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Petugas]
+      summary: Update a staff profile
+      description: Operator-only. NIK and email uniqueness excludes this profile.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PetugasPatch'
+      responses:
+        '200':
+          description: Updated staff profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Petugas'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Petugas]
+      summary: Soft-delete a staff profile
+      description: Operator-only; deactivate the profile and disable its linked akun.
+      responses:
+        '204':
+          description: Profile deactivated and soft-deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /petugas/{petugasId}/signature:
+    parameters:
+      - $ref: '#/components/parameters/PetugasId'
+    put:
+      tags: [Petugas]
+      summary: Replace the current user's signature image
+      description: The user may update only their own signature. NestJS mediates the upload to Supabase Storage.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ttd_url]
+              properties:
+                ttd_url:
+                  type: string
+                  format: uri
+      responses:
+        '200':
+          description: Updated signature reference.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, ttd_url]
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  ttd_url:
+                    type: string
+                    format: uri
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /akun:
+    get:
+      tags: [Akun]
+      summary: List linked login akun
+      description: Operator-only. Akun records include their linked profile and role.
+      parameters:
+      responses:
+        '200':
+          description: Akun matching optional filters.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [users]
+                properties:
+                  users:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Akun'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Akun]
+      summary: Create login credentials for a staff profile
+      description: Operator-only. Password is never returned.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AkunCreate'
+      responses:
+        '201':
+          description: Created login akun.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user:
+                    $ref: '#/components/schemas/AkunSummary'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /akun/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    patch:
+      tags: [Akun]
+      summary: Update akun email or active/banned status
+      description: Operator-only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AkunPatch'
+      responses:
+        '200':
+          description: Updated akun.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user:
+                    $ref: '#/components/schemas/AkunSummary'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Akun]
+      summary: Delete login credentials
+      description: Operator-only. This maps the frontend admin-delete-user call, whose Edge Function was absent from the inspected backend tree.
+      responses:
+        '204':
+          description: Credentials deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /akun/{userId}/password-reset:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    post:
+      tags: [Akun]
+      summary: Set a user's password administratively
+      description: Operator-only. The password is not returned or logged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [new_password]
+              properties:
+                new_password:
+                  type: string
+                  minLength: 6
+      responses:
+        '204':
+          description: Password reset.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tugas:
+    get:
+      tags: [Tugas]
+      summary: List tugas visible to the current user
+      description: |
+        Petugas receive the full set of tugas assigned either as primary
+        assignee or through tugas_petugas, including each personal status.
+        Preserve descending tanggal_tugas then created_at ordering and exclude
+        soft-deleted tugas. Staff may apply the supplied filters.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/TugasStatus'
+        - name: tanggal
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Visible tugas summaries.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TugasSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Tugas]
+      summary: Create a tugas and assign one or more petugas
+      description: Kepala Sesi only. Create the tugas and all assignments atomically.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TugasCreate'
+      responses:
+        '201':
+          description: Created tugas identifier.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /tugas/{tugasId}:
+    parameters:
+      - $ref: '#/components/parameters/TugasId'
+    get:
+      tags: [Tugas]
+      summary: Get tugas detail, team assignments, and descending log history
+      description: Petugas may read only tugas assigned to them; staff may read all active tugas.
+      responses:
+        '200':
+          description: Tugas with assignments and logs.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TugasDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Tugas]
+      summary: Update tugas fields and replace its assignments
+      description: Kepala Sesi only. Update header and assignment rows in one transaction.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TugasUpdate'
+      responses:
+        '200':
+          description: Updated tugas identifier.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Tugas]
+      summary: Soft-delete a tugas
+      description: Kepala Sesi only.
+      responses:
+        '204':
+          description: Tugas soft-deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tugas/{tugasId}/logs:
+    parameters:
+      - $ref: '#/components/parameters/TugasId'
+    post:
+      tags: [Tugas]
+      summary: Submit a tugas progress log
+      description: |
+        Assigned Petugas only, online only, and only on the tugas date. Derive
+        id_petugas from the token. Validate GPS coordinates and photo count/
+        file rules; upload the photo(s) through NestJS to Supabase Storage.
+        In one transaction insert the log and update individual and aggregate
+        tugas progress.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TugasLogCreate'
+      responses:
+        '201':
+          description: Created tugas log.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TugasLog'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /cuti:
+    get:
+      tags: [Cuti]
+      summary: List cuti requests visible to the current user
+      description: Petugas see their own requests; Operator and Kepala Sesi see all.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/CutiStatus'
+      responses:
+        '200':
+          description: Cuti requests ordered newest first, including petugas summary.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cuti'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Cuti]
+      summary: Submit a cuti request
+      description: Petugas only. Derive id_petugas from the token; annual quota is 12 days.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CutiCreate'
+      responses:
+        '201':
+          description: Created cuti request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cuti'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /cuti/quota:
+    get:
+      tags: [Cuti]
+      summary: Get annual cuti quota for the current Petugas
+      parameters:
+        - name: year
+          in: query
+          schema:
+            type: integer
+            minimum: 2000
+      responses:
+        '200':
+          description: Approved annual cuti used, remaining, and total days.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CutiQuota'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /cuti/{cutiId}:
+    parameters:
+      - $ref: '#/components/parameters/CutiId'
+    get:
+      tags: [Cuti]
+      summary: Get one cuti request
+      responses:
+        '200':
+          description: Cuti request with petugas profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cuti'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /cuti/{cutiId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/CutiId'
+    patch:
+      tags: [Cuti]
+      summary: Approve or reject a cuti request
+      description: Operator only. Derive approved_by from the token; rejection requires an operator note.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CutiDecision'
+      responses:
+        '200':
+          description: Updated cuti request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cuti'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /penilaian:
+    get:
+      tags: [Penilaian]
+      summary: List penilaian penilaian
+      description: Petugas see their own penilaian; staff may filter and see all.
+      parameters:
+        - name: bulan
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+        - name: tahun
+          in: query
+          schema:
+            type: integer
+        - name: idPetugas
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: minSkor
+          in: query
+          schema:
+            type: number
+            minimum: 0
+            maximum: 100
+        - name: maxSkor
+          in: query
+          schema:
+            type: number
+            minimum: 0
+            maximum: 100
+      responses:
+        '200':
+          description: Penilaian ordered by descending year and month, with petugas summary.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Penilaian'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Penilaian]
+      summary: Create a penilaian penilaian
+      description: Operator only. Derive id_operator from the token; total_nilai is database-generated.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PenilaianCreate'
+      responses:
+        '201':
+          description: Created penilaian.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Penilaian'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /penilaian/{penilaianId}:
+    parameters:
+      - $ref: '#/components/parameters/PenilaianId'
+    patch:
+      tags: [Penilaian]
+      summary: Update penilaian scores and notes
+      description: Operator only. Period and petugas are immutable; total_nilai is database-generated.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PenilaianPatch'
+      responses:
+        '200':
+          description: Updated penilaian.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Penilaian'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Penilaian]
+      summary: Delete a penilaian
+      description: Operator only.
+      responses:
+        '200':
+          description: Penilaian deleted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /penilaian/{penilaianId}/banding:
+    parameters:
+      - $ref: '#/components/parameters/PenilaianId'
+    get:
+      tags: [Penilaian]
+      summary: List banding history for a penilaian
+      description: Petugas may read only their own penilaian history; staff may read all.
+      responses:
+        '200':
+          description: Banding ordered newest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Banding'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Penilaian]
+      summary: Submit an banding against a penilaian penilaian
+      description: Petugas owner only; at most one banding may be pending for a penilaian at a time.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BandingCreate'
+      responses:
+        '201':
+          description: Created banding.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Banding'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /banding:
+    get:
+      tags: [Penilaian]
+      summary: List banding for staff penilaian
+      description: Operator and Kepala Sesi only.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/BandingStatus'
+      responses:
+        '200':
+          description: Banding ordered newest first with penilaian and petugas summaries.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Banding'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /banding/{bandingId}/approve:
+    parameters:
+      - $ref: '#/components/parameters/BandingId'
+    post:
+      tags: [Penilaian]
+      summary: Approve an banding and update its penilaian scores
+      description: Operator only. Update scores and banding status atomically.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BandingApproval'
+      responses:
+        '200':
+          description: Approved banding.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Banding'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /banding/{bandingId}/reject:
+    parameters:
+      - $ref: '#/components/parameters/BandingId'
+    post:
+      tags: [Penilaian]
+      summary: Reject an banding with an operator note
+      description: Operator only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BandingRejection'
+      responses:
+        '200':
+          description: Rejected banding.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Banding'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /laporan:
+    get:
+      tags: [Laporan]
+      summary: List laporan
+      parameters:
+        - name: jenis
+          in: query
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/LaporanType'
+              - type: string
+                const: all
+        - name: status
+          in: query
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/LaporanStatus'
+              - type: string
+                const: all
+      responses:
+        '200':
+          description: Active laporan ordered newest first, with item counts and approver summaries.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LaporanSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Laporan]
+      summary: Create a laporan with its selected tugas
+      description: Operator only. Derive id_operator from the token; create header and items atomically.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaporanCreate'
+      responses:
+        '201':
+          description: Created laporan header.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Laporan'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /laporan/tugas-candidates:
+    get:
+      tags: [Laporan]
+      summary: Find tugas candidates for a daily or trimester laporan
+      parameters:
+        - name: start_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Tugas matching the laporan criteria with assignments and logs.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TugasKandidat'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /laporan/template-config:
+    get:
+      tags: [Laporan]
+      summary: Get the latest laporan template configuration
+      responses:
+        '200':
+          description: Latest configuration, or null when none exists.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/LaporanTemplateConfig'
+                  - type: 'null'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Laporan]
+      summary: Create or update the laporan template configuration
+      description: Kepala Sesi only. Derive updated_by from the token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaporanTemplateConfigWrite'
+      responses:
+        '200':
+          description: Saved configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaporanTemplateConfig'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /laporan/{laporanId}:
+    parameters:
+      - $ref: '#/components/parameters/LaporanId'
+    get:
+      tags: [Laporan]
+      summary: Get laporan detail with items and linked tugas data
+      responses:
+        '200':
+          description: Laporan and items ordered by nomor_urut.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Laporan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Laporan]
+      summary: Replace laporan fields and items
+      description: Operator-only. Update header and item rows atomically.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaporanUpdate'
+      responses:
+        '200':
+          description: Updated laporan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Laporan'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Laporan]
+      summary: Soft-delete a pending laporan
+      description: Operator-only. Only laporan with status menunggu can be deleted.
+      responses:
+        '204':
+          description: Laporan soft-deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /laporan/{laporanId}/approve:
+    parameters:
+      - $ref: '#/components/parameters/LaporanId'
+    post:
+      tags: [Laporan]
+      summary: Approve a laporan
+      description: Kepala Sesi only. Derive id_kepala_seksi from the token.
+      responses:
+        '200':
+          description: Approved laporan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Laporan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /laporan/{laporanId}/pdf:
+    parameters:
+      - $ref: '#/components/parameters/LaporanId'
+    get:
+      tags: [Laporan]
+      summary: Generate and return a laporan PDF
+      description: |
+        Render the current laporan template server-side, including laporan items,
+        tugas data, available photos, and signatures. Authorized laporan readers
+        only. Missing/unavailable images use the template placeholder behavior.
+      parameters:
+        - name: disposition
+          in: query
+          description: Whether the browser should preview or download the PDF.
+          schema:
+            type: string
+            enum: [inline, attachment]
+            default: inline
+      responses:
+        '200':
+          description: Generated PDF document.
+          headers:
+            Content-Disposition:
+              description: Includes inline or attachment disposition and a safe laporan filename.
+              schema:
+                type: string
+            Cache-Control:
+              description: Private response; avoid shared caching of laporan data and signatures.
+              schema:
+                type: string
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    PetugasId:
+      name: petugasId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    TugasId:
+      name: tugasId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CutiId:
+      name: cutiId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PenilaianId:
+      name: penilaianId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    BandingId:
+      name: bandingId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LaporanId:
+      name: laporanId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ValidationError:
+      description: Request validation failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unauthorized:
+      description: Missing, invalid, expired, or revoked credentials.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Forbidden:
+      description: Authenticated user lacks permission for this operation.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Resource does not exist or is not visible to the current user.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: State, uniqueness, quota, or pending-request conflict.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    InternalError:
+      description: Unexpected service failure; implementation details are not exposed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT, INTERNAL_ERROR]
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+    SignInRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+    AuthSession:
+      type: object
+      required: [accessToken, expiresIn, user]
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+          description: Access-token lifetime in seconds.
+        user:
+          $ref: '#/components/schemas/CurrentUser'
+    CurrentUser:
+      type: object
+      required: [id, email, profile]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        profile:
+          $ref: '#/components/schemas/Petugas'
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+    ResetPasswordRequest:
+      type: object
+      required: [token, newPassword, confirmPassword]
+      properties:
+        token:
+          type: string
+        newPassword:
+          type: string
+          minLength: 6
+        confirmPassword:
+          type: string
+          minLength: 1
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword, confirmPassword]
+      properties:
+        currentPassword:
+          type: string
+          minLength: 1
+        newPassword:
+          type: string
+          minLength: 6
+        confirmPassword:
+          type: string
+          minLength: 1
+    Role:
+      type: object
+      required: [id, nama_role, role_code]
+      properties:
+        id:
+          type: integer
+        nama_role:
+          type: string
+        role_code:
+          type: string
+          enum: [petugas, operator, kepala_sesi]
+    Petugas:
+      type: object
+      required: [id, nama_phl, jenis_kelamin, nik, email, role_id, status_aktif]
+      properties:
+        id:
+          type: string
+          format: uuid
+        id_phl:
+          type: string
+        nama_phl:
+          type: string
+        jenis_kelamin:
+          type: string
+          enum: [L, P]
+        nik:
+          type: string
+          minLength: 16
+          maxLength: 16
+        alamat:
+          type: [string, 'null']
+        no_telp:
+          type: [string, 'null']
+        email:
+          type: string
+          format: email
+        role_id:
+          type: integer
+        status_aktif:
+          type: boolean
+        deleted_at:
+          type: [string, 'null']
+          format: date-time
+        ttd_url:
+          type: [string, 'null']
+          format: uri
+        role:
+          $ref: '#/components/schemas/Role'
+    PetugasWrite:
+      type: object
+      required: [nik, nama_phl, jenis_kelamin, email, role_id, status_aktif]
+      properties:
+        nik:
+          type: string
+          pattern: '^[0-9]{16}$'
+        nama_phl:
+          type: string
+          minLength: 1
+        jenis_kelamin:
+          type: string
+          enum: [L, P]
+        alamat:
+          type: string
+        no_telp:
+          type: string
+        email:
+          type: string
+          format: email
+        role_id:
+          type: string
+          example: '1'
+        status_aktif:
+          type: boolean
+    PetugasPatch:
+      type: object
+      minProperties: 1
+      properties:
+        nik:
+          type: string
+          pattern: '^[0-9]{16}$'
+        nama_phl:
+          type: string
+          minLength: 1
+        jenis_kelamin:
+          type: string
+          enum: [L, P]
+        alamat:
+          type: string
+        no_telp:
+          type: string
+        email:
+          type: string
+          format: email
+        role_id:
+          type: string
+          example: '1'
+        status_aktif:
+          type: boolean
+    Akun:
+      allOf:
+        - $ref: '#/components/schemas/AkunSummary'
+      properties:
+        created_at:
+          type: string
+          format: date-time
+        last_sign_in_at:
+          type: [string, 'null']
+          format: date-time
+        user_metadata:
+          type: object
+          properties:
+            id_petugas:
+              type: string
+              format: uuid
+            role_id:
+              type: string
+        profile:
+          $ref: '#/components/schemas/Petugas'
+    AkunSummary:
+      type: object
+      required: [id, email, banned]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        banned:
+          type: boolean
+    AkunCreate:
+      type: object
+      required: [email, password, id_petugas]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        id_petugas:
+          type: string
+          format: uuid
+        role_id:
+          type: string
+    AkunPatch:
+      type: object
+      minProperties: 1
+      properties:
+        email:
+          type: string
+          format: email
+        banned:
+          type: boolean
+    DashboardStats:
+      type: object
+      required: [tugasAktif, selesaiHariIni, totalTugas, menunggu]
+      properties:
+        tugasAktif:
+          type: integer
+        selesaiHariIni:
+          type: integer
+        totalTugas:
+          type: integer
+        menunggu:
+          type: integer
+    TugasStatus:
+      type: string
+      enum: [Menunggu, Proses, Selesai]
+    TugasStage:
+      type: string
+      enum: [Sebelum pengerjaan, Dalam pengerjaan, Setelah pengerjaan]
+    TugasCode:
+      type: string
+      enum: ['1', '2', '3', '4', '5', '6']
+    TugasSummary:
+      type: object
+      required: [id, id_petugas, judul_tugas, alamat, tanggal_tugas, status_tugas, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        id_petugas:
+          type: string
+          format: uuid
+          description: Primary assigned petugas.
+        judul_tugas:
+          type: string
+        alamat:
+          type: string
+        latitude:
+          type: [number, 'null']
+        longitude:
+          type: [number, 'null']
+        tanggal_tugas:
+          type: string
+          format: date
+        status_tugas:
+          $ref: '#/components/schemas/TugasStatus'
+        individual_status:
+          $ref: '#/components/schemas/TugasStatus'
+        kode:
+          oneOf:
+            - $ref: '#/components/schemas/TugasCode'
+            - type: 'null'
+        sumber_informasi:
+          type: [string, 'null']
+        kondisi_lapangan_url:
+          type: [string, 'null']
+          format: uri
+        created_at:
+          type: string
+          format: date-time
+        petugas:
+          $ref: '#/components/schemas/PetugasSummary'
+    TugasCreate:
+      type: object
+      required: [judul_tugas, tanggal_tugas, petugas_ids]
+      properties:
+        judul_tugas:
+          type: string
+          minLength: 1
+          maxLength: 255
+        alamat:
+          maxLength: 500
+          type: [string, 'null']
+        latitude:
+          type: [number, 'null']
+        longitude:
+          type: [number, 'null']
+        tanggal_tugas:
+          type: string
+          format: date
+        kode:
+          oneOf:
+            - $ref: '#/components/schemas/TugasCode'
+            - type: 'null'
+        sumber_informasi:
+          type: string
+        petugas_ids:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+        kondisi_lapangan_url:
+          type: string
+          format: uri
+          nullable: true
+    TugasUpdate:
+      allOf:
+        - $ref: '#/components/schemas/TugasCreate'
+        - type: object
+          properties:
+            kondisi_lapangan_url:
+              type: [string, 'null']
+              format: uri
+      description: Tugas fields; petugas_ids replaces the complete assignment set.
+    TugasDetail:
+      allOf:
+        - $ref: '#/components/schemas/TugasSummary'
+      required: [logs, allPetugas, junctionPetugas]
+      properties:
+        junctionPetugas:
+          type: array
+          description: Primary and junction assignment IDs used by the tugas edit form.
+          items:
+            type: string
+            format: uuid
+        logs:
+          type: array
+          description: Newest first.
+          items:
+            $ref: '#/components/schemas/TugasLog'
+        allPetugas:
+          type: array
+          items:
+            $ref: '#/components/schemas/TugasAssignment'
+    TugasAssignment:
+      type: object
+      required: [id, nama_phl, status_tugas]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nama_phl:
+          type: string
+        status_tugas:
+          $ref: '#/components/schemas/TugasStatus'
+    TugasLogCreate:
+      type: object
+      required: [tahapan, deskripsi, latitude, longitude, url_foto]
+      properties:
+        tahapan:
+          $ref: '#/components/schemas/TugasStage'
+        deskripsi:
+          type: string
+          minLength: 1
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+        url_foto:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            type: string
+            format: uri
+          description: One to three uploaded photo URLs.
+    TugasLog:
+      type: object
+      required: [id, id_tugas, id_petugas, tahapan, latitude, longitude, deskripsi, url_foto, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        id_tugas:
+          type: string
+          format: uuid
+        id_petugas:
+          type: string
+          format: uuid
+        tahapan:
+          $ref: '#/components/schemas/TugasStage'
+        latitude:
+          type: number
+        longitude:
+          type: number
+        deskripsi:
+          type: string
+        url_foto:
+          type: array
+          items:
+            type: string
+            format: uri
+        created_at:
+          type: string
+          format: date-time
+        petugas:
+          $ref: '#/components/schemas/PetugasSummary'
+    PetugasSummary:
+      type: object
+      required: [id, nama_phl]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nama_phl:
+          type: string
+        nik:
+          type: string
+    CutiStatus:
+      type: string
+      enum: [Menunggu, Disetujui, Ditangguhkan, Tidak Disetujui]
+    Cuti:
+      type: object
+      required: [id, id_petugas, jenis_cuti, tgl_mulai, tgl_selesai, status_approval, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        id_petugas:
+          type: string
+          format: uuid
+        jenis_cuti:
+          type: string
+          enum: [Tahunan, Sakit, Alasan Penting]
+        tgl_mulai:
+          type: string
+          format: date
+        tgl_selesai:
+          type: string
+          format: date
+        alasan:
+          type: string
+        lampiran_url:
+          type: [string, 'null']
+          format: uri
+        status_approval:
+          $ref: '#/components/schemas/CutiStatus'
+        approved_by:
+          type: [string, 'null']
+          format: uuid
+        catatan_operator:
+          type: [string, 'null']
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        petugas:
+          $ref: '#/components/schemas/Petugas'
+    CutiCreate:
+      type: object
+      required: [jenis_cuti, tgl_mulai, tgl_selesai, alasan]
+      properties:
+        jenis_cuti:
+          type: string
+          enum: [Tahunan, Sakit, Alasan Penting]
+        tgl_mulai:
+          type: string
+          format: date
+        tgl_selesai:
+          type: string
+          format: date
+        alasan:
+          type: string
+          minLength: 1
+        lampiran_url:
+          type: string
+          format: uri
+          nullable: true
+    CutiQuota:
+      type: object
+      required: [used, remaining, total]
+      properties:
+        used:
+          type: integer
+        remaining:
+          type: integer
+        total:
+          type: integer
+          const: 12
+    CutiDecision:
+      type: object
+      required: [status_approval]
+      properties:
+        status_approval:
+          type: string
+          enum: [Disetujui, Ditangguhkan, Tidak Disetujui]
+        catatan_operator:
+          type: [string, 'null']
+    Penilaian:
+      type: object
+      required: [id, id_petugas, id_operator, periode_bulan, periode_tahun, skor_displin_kehadiran, skor_tanggung_jawab, skor_kepatuhan, total_nilai, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        id_petugas:
+          type: string
+          format: uuid
+        id_operator:
+          type: string
+          format: uuid
+        periode_bulan:
+          type: integer
+          minimum: 1
+          maximum: 12
+        periode_tahun:
+          type: integer
+        skor_displin_kehadiran:
+          type: number
+          minimum: 0
+          maximum: 100
+        skor_tanggung_jawab:
+          type: number
+          minimum: 0
+          maximum: 100
+        skor_kepatuhan:
+          type: number
+          minimum: 0
+          maximum: 100
+        total_nilai:
+          type: number
+          readOnly: true
+          description: Generated by the database as the arithmetic mean of the three scores.
+        catatan:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        petugas:
+          $ref: '#/components/schemas/PetugasSummary'
+    PenilaianCreate:
+      type: object
+      required: [id_petugas, periode_bulan, periode_tahun, skor_displin_kehadiran, skor_tanggung_jawab, skor_kepatuhan]
+      properties:
+        id_petugas:
+          type: string
+          format: uuid
+        periode_bulan:
+          type: integer
+          minimum: 1
+          maximum: 12
+        periode_tahun:
+          type: integer
+        skor_displin_kehadiran:
+          type: number
+          minimum: 0
+          maximum: 100
+        skor_tanggung_jawab:
+          type: number
+          minimum: 0
+          maximum: 100
+        skor_kepatuhan:
+          type: number
+          minimum: 0
+          maximum: 100
+        catatan:
+          type: string
+    PenilaianPatch:
+      type: object
+      minProperties: 1
+      properties:
+        skor_displin_kehadiran:
+          type: number
+          minimum: 0
+          maximum: 100
+        skor_tanggung_jawab:
+          type: number
+          minimum: 0
+          maximum: 100
+        skor_kepatuhan:
+          type: number
+          minimum: 0
+          maximum: 100
+        catatan:
+          type: string
+    BandingStatus:
+      type: string
+      enum: [Menunggu, Disetujui, Ditangguhkan, Ditolak]
+    Banding:
+      type: object
+      required: [id, id_penilaian, catatan_petugas, status, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        id_penilaian:
+          type: string
+          format: uuid
+        catatan_petugas:
+          type: string
+        catatan_operator:
+          type: [string, 'null']
+        lampiran_url:
+          type: [string, 'null']
+          format: uri
+        status:
+          $ref: '#/components/schemas/BandingStatus'
+        created_at:
+          type: string
+          format: date-time
+        penilaianed_at:
+          type: [string, 'null']
+          format: date-time
+        penilaian:
+          $ref: '#/components/schemas/Penilaian'
+    BandingCreate:
+      type: object
+      required: [catatan_petugas]
+      properties:
+        catatan_petugas:
+          type: string
+          minLength: 10
+        lampiran_url:
+          type: string
+          format: uri
+          nullable: true
+    BandingApproval:
+      type: object
+      required: [skor_displin_kehadiran, skor_tanggung_jawab, skor_kepatuhan, catatan_operator]
+      properties:
+        skor_displin_kehadiran:
+          type: number
+          minimum: 0
+          maximum: 100
+        skor_tanggung_jawab:
+          type: number
+          minimum: 0
+          maximum: 100
+        skor_kepatuhan:
+          type: number
+          minimum: 0
+          maximum: 100
+        catatan_operator:
+          type: string
+          minLength: 1
+    BandingRejection:
+      type: object
+      required: [catatan_operator]
+      properties:
+        catatan_operator:
+          type: string
+          minLength: 5
+    LaporanType:
+      type: string
+      enum: [harian, trimester]
+    LaporanStatus:
+      type: string
+      enum: [menunggu, disetujui]
+    LaporanItemWrite:
+      type: object
+      required: [id_tugas, nomor_urut, foto_proses_url, keterangan]
+      properties:
+        id_tugas:
+          type: string
+          format: uuid
+        id_tugas_log:
+          type: [string, 'null']
+          format: uuid
+        nomor_urut:
+          type: integer
+        foto_proses_url:
+          type: array
+          items:
+            type: string
+        keterangan:
+          type: string
+    LaporanCreate:
+      type: object
+      required: [jenis_laporan, kelurahan, tanggal_laporan, items]
+      properties:
+        jenis_laporan:
+          $ref: '#/components/schemas/LaporanType'
+        kelurahan:
+          type: string
+        tanggal_laporan:
+          type: string
+          format: date
+        periode_akhir:
+          type: [string, 'null']
+          format: date
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaporanItemWrite'
+    LaporanUpdate:
+      allOf:
+        - $ref: '#/components/schemas/LaporanCreate'
+      description: Full replacement of laporan fields/items; id_operator is derived from the existing laporan.
+    LaporanSummary:
+      type: object
+      required: [id, jenis_laporan, kelurahan, tanggal_laporan, status, id_operator, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        jenis_laporan:
+          $ref: '#/components/schemas/LaporanType'
+        kelurahan:
+          type: string
+        tanggal_laporan:
+          type: string
+          format: date
+        periode_akhir:
+          type: [string, 'null']
+          format: date
+        status:
+          $ref: '#/components/schemas/LaporanStatus'
+        id_operator:
+          type: string
+          format: uuid
+        id_kepala_seksi:
+          type: [string, 'null']
+          format: uuid
+        approved_at:
+          type: [string, 'null']
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        operator:
+          $ref: '#/components/schemas/LaporanSigner'
+        kepala_seksi:
+          oneOf:
+            - $ref: '#/components/schemas/LaporanSigner'
+            - type: 'null'
+        laporan_item:
+          type: array
+          items:
+            type: object
+            properties:
+              count:
+                type: integer
+    Laporan:
+      allOf:
+        - $ref: '#/components/schemas/LaporanSummary'
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaporanItem'
+    LaporanItem:
+      allOf:
+        - $ref: '#/components/schemas/LaporanItemWrite'
+      required: [id, id_laporan, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        id_laporan:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        tugas:
+          $ref: '#/components/schemas/TugasSummary'
+    LaporanSigner:
+      type: object
+      required: [id, nama_phl]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nama_phl:
+          type: string
+        nik:
+          type: string
+        ttd_url:
+          type: [string, 'null']
+          format: uri
+    TugasKandidat:
+      allOf:
+        - $ref: '#/components/schemas/TugasSummary'
+      properties:
+        tugas_petugas:
+          type: array
+          items:
+            $ref: '#/components/schemas/TugasAssignment'
+        tugas_log:
+          type: array
+          items:
+            $ref: '#/components/schemas/TugasLog'
+    LaporanTemplateConfig:
+      type: object
+      required: [id, nama_lurah, nip_lurah, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kelurahan:
+          type: [string, 'null']
+        nama_lurah:
+          type: string
+        nip_lurah:
+          type: string
+        updated_by:
+          type: [string, 'null']
+          format: uuid
+        updated_at:
+          type: string
+          format: date-time
+    LaporanTemplateConfigWrite:
+      type: object
+      required: [kelurahan, nama_lurah, nip_lurah]
+      properties:
+        kelurahan:
+          type: string
+        nama_lurah:
+          type: string
+        nip_lurah:
+          type: string

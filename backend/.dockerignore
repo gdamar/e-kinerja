@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+.git/
+*.dump
+*.log
+backend/
+migrations/
+seeds/
+plan/
+__MACOSX/
