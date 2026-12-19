@@ -6,6 +6,16 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/context/AuthContext';
 import { getInitials } from '@/lib/utils';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 export default function ProfilePage() {
   const { profile, signOut } = useAuth();
@@ -60,14 +70,30 @@ export default function ProfilePage() {
 
           <Separator />
 
-          <Button
-            variant="destructive"
-            className="w-full"
-            onClick={signOut}
-          >
-            <LogOut className="h-4 w-4 mr-2" />
-            Keluar
-          </Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="destructive" className="w-full">
+                <LogOut className="h-4 w-4 mr-2" />
+                Keluar
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Keluar dari akun?</DialogTitle>
+                <DialogDescription>
+                  Anda perlu masuk kembali untuk menggunakan aplikasi.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="outline" type="button">Batal</Button>
+                </DialogClose>
+                <Button variant="destructive" type="button" onClick={signOut}>
+                  Keluar
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </CardContent>
       </Card>
     </div>

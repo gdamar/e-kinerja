@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+import { api } from '@/lib/api-client';
 import type { MasterPetugas } from '@/types';
 
 interface PetugasFilters {
@@ -10,24 +10,18 @@ interface PetugasFilters {
 export function useMasterPetugas(filters?: PetugasFilters) {
   return useQuery({
     queryKey: ['master_petugas', 'list', filters],
-    queryFn: async (): Promise<MasterPetugas[]> => {
-      let query = supabase
-        .from('master_petugas')
-        .select('*, role:roles(*)')
-        .is('deleted_at', null)
-        .order('nama_phl');
-
-      // Apply filters
+    queryFn: async ({ signal }): Promise<MasterPetugas[]> => {
+      const params = new URLSearchParams();
       if (filters?.role) {
-        query = query.eq('role_id', filters.role);
+        params.set('role_id', filters.role);
       }
       if (filters?.statusAktif !== null && filters?.statusAktif !== undefined) {
-        query = query.eq('status_aktif', filters.statusAktif);
+        params.set('status_aktif', String(filters.statusAktif));
       }
-
-      const { data, error } = await query;
-
-      if (error) throw error;
+      const qs = params.toString();
+      const data = await api<MasterPetugas[]>(`/petugas${qs ? `?${qs}` : ''}`, {
+        signal,
+      });
       return data || [];
     },
   });
@@ -36,16 +30,8 @@ export function useMasterPetugas(filters?: PetugasFilters) {
 export function useMasterPetugasById(id: string) {
   return useQuery({
     queryKey: ['master_petugas', 'detail', id],
-    queryFn: async (): Promise<MasterPetugas | null> => {
-      const { data, error } = await supabase
-        .from('master_petugas')
-        .select('*, role:roles(*)')
-        .eq('id', id)
-        .is('deleted_at', null)
-        .single();
-
-      if (error) throw error;
-      return data;
+    queryFn: async ({ signal }): Promise<MasterPetugas | null> => {
+      return api<MasterPetugas>(`/petugas/${encodeURIComponent(id)}`, { signal });
     },
     enabled: !!id,
   });

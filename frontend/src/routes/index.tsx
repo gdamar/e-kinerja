@@ -30,6 +30,8 @@ const PetugasDetailPage = lazy(() => import('@/pages/PetugasDetailPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 const AkunListPage = lazy(() => import('@/pages/AkunListPage'));
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
+const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('@/pages/ResetPasswordPage'));
 
 // Loading fallback component
 function LoadingFallback() {
@@ -48,6 +50,24 @@ export function createRouter() {
       element: (
         <Suspense fallback={<LoadingFallback />}>
           <LoginPage />
+        </Suspense>
+      ),
+    },
+    {
+      path: '/forgot-password',
+      errorElement: <RouteErrorPage fullScreen />,
+      element: (
+        <Suspense fallback={<LoadingFallback />}>
+          <ForgotPasswordPage />
+        </Suspense>
+      ),
+    },
+    {
+      path: '/reset-password',
+      errorElement: <RouteErrorPage fullScreen />,
+      element: (
+        <Suspense fallback={<LoadingFallback />}>
+          <ResetPasswordPage />
         </Suspense>
       ),
     },

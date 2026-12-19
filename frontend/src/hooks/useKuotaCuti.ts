@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
-import { KUOTA_CUTI_TAHUNAN } from '@/lib/constants';
+import { api } from '@/lib/api-client';
 
 interface KuotaInfo {
   used: number;
@@ -14,33 +13,16 @@ export function useKuotaCuti() {
 
   return useQuery({
     queryKey: ['cuti', 'kuota', profile?.id],
-    queryFn: async (): Promise<KuotaInfo> => {
+    queryFn: async ({ signal }): Promise<KuotaInfo> => {
       const currentYear = new Date().getFullYear();
-
-      const { data, error } = await supabase
-        .from('cuti')
-        .select('tgl_mulai, tgl_selesai')
-        .eq('id_petugas', profile?.id)
-        .eq('status_approval', 'Disetujui')
-        .eq('jenis_cuti', 'Tahunan')
-        .gte('tgl_mulai', `${currentYear}-01-01`)
-        .lte('tgl_mulai', `${currentYear}-12-31`);
-
-      if (error) throw error;
-
-      // Calculate total days used
-      let totalDays = 0;
-      for (const cuti of data || []) {
-        const start = new Date(cuti.tgl_mulai);
-        const end = new Date(cuti.tgl_selesai);
-        const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-        totalDays += days;
-      }
-
+      const res = await api<{ used: number; remaining: number; total: number }>(
+        `/cuti/quota?year=${currentYear}`,
+        { signal },
+      );
       return {
-        used: totalDays,
-        remaining: KUOTA_CUTI_TAHUNAN - totalDays,
-        total: KUOTA_CUTI_TAHUNAN,
+        used: res.used,
+        remaining: res.remaining,
+        total: res.total,
       };
     },
     enabled: !!profile?.id,

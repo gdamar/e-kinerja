@@ -1,36 +1,5 @@
-import { supabase } from './supabase';
+import { api } from './api-client';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-/**
- * Helper function to call Edge Functions
- */
-export async function callEdgeFunction<T = unknown>(
-  functionName: string,
-  options?: RequestInit
-): Promise<T> {
-  const response = await fetch(`${SUPABASE_URL}/functions/v1/${functionName}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      'apikey': SUPABASE_PUBLISHABLE_KEY,
-      'Authorization': `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`,
-      ...options?.headers,
-    },
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: 'Request failed' }));
-    throw new Error(error.error || `HTTP ${response.status}: Request failed`);
-  }
-
-  return response.json();
-}
-
-/**
- * Types for Akun management
- */
 export interface AkunUser {
   id: string;
   email: string;
@@ -53,78 +22,110 @@ export interface AkunUser {
   };
 }
 
-/**
- * List all users with their profiles
- */
 export async function listUsers(): Promise<AkunUser[]> {
-  const { users } = await callEdgeFunction<{ users: AkunUser[] }>('admin-list-users');
-  return users || [];
+  const data = await api<
+    Array<{
+      id: string;
+      petugas_id: string;
+      email: string;
+      is_active: boolean;
+      created_at: string;
+      petugas?: {
+        id: string;
+        id_phl: string;
+        nama_phl: string;
+        role_id: number;
+        nama_role: string;
+      };
+    }>
+  >('/akun');
+
+  return (data ?? []).map((item) => ({
+    id: item.id,
+    email: item.email,
+    last_sign_in_at: null,
+    banned: !item.is_active,
+    created_at: item.created_at,
+    user_metadata: {
+      id_petugas: item.petugas_id,
+      role_id: item.petugas ? String(item.petugas.role_id) : undefined,
+    },
+    profile: item.petugas
+      ? {
+          id: item.petugas.id,
+          nik: item.petugas.id_phl,
+          nama_phl: item.petugas.nama_phl,
+          email: item.email,
+          role: {
+            id: String(item.petugas.role_id),
+            nama_role: item.petugas.nama_role,
+          },
+        }
+      : undefined,
+  }));
 }
 
-/**
- * Create a new auth user
- */
 export async function createUser(data: {
   email: string;
   password: string;
   id_petugas: string;
   role_id?: string;
 }): Promise<{ user: { id: string; email: string } }> {
-  return callEdgeFunction('admin-create-user', {
+  const res = await api<{ id: string; email: string }>('/akun', {
     method: 'POST',
-    body: JSON.stringify(data),
+    body: {
+      petugas_id: data.id_petugas,
+      email: data.email,
+      password: data.password,
+      is_active: true,
+    },
   });
+  return { user: { id: res.id, email: res.email } };
 }
 
-/**
- * Update user (email, banned status)
- */
 export async function updateUser(data: {
   id: string;
   email?: string;
   banned?: boolean;
 }): Promise<{ user: { id: string; email: string; banned: boolean } }> {
-  return callEdgeFunction('admin-update-user', {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
+  const res = await api<{ id: string; email: string; is_active: boolean }>(
+    `/akun/${encodeURIComponent(data.id)}`,
+    {
+      method: 'PATCH',
+      body: {
+        ...(data.email !== undefined ? { email: data.email } : {}),
+        ...(data.banned !== undefined ? { is_active: !data.banned } : {}),
+      },
+    },
+  );
+  return {
+    user: {
+      id: res.id,
+      email: res.email,
+      banned: !res.is_active,
+    },
+  };
 }
 
-/**
- * Reset user password
- */
 export async function resetPassword(data: {
   id: string;
   new_password: string;
 }): Promise<{ success: boolean }> {
-  return callEdgeFunction('admin-reset-password', {
+  await api(`/akun/${encodeURIComponent(data.id)}/password-reset`, {
     method: 'POST',
-    body: JSON.stringify(data),
+    body: { new_password: data.new_password },
+    responseType: 'void',
   });
+  return { success: true };
 }
 
-/**
- * Ban or unban user
- */
-export async function banUser(data: {
-  id: string;
-  banned?: boolean;
-}): Promise<{ user: { id: string; email: string; banned: boolean } }> {
-  return updateUser({
-    id: data.id,
-    banned: data.banned ?? true,
+export async function deleteUser(
+  input: string | { id?: string; email?: string },
+): Promise<{ success: boolean }> {
+  const id = typeof input === 'string' ? input : input.id ?? '';
+  await api(`/akun/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    responseType: 'void',
   });
-}
-
-/**
- * Delete auth user by user ID or bound email
- */
-export async function deleteUser(data: {
-  id?: string;
-  email?: string;
-}): Promise<{ success: boolean; deleted: boolean; id?: string; message?: string }> {
-  return callEdgeFunction('admin-delete-user', {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
+  return { success: true };
 }

@@ -33,7 +33,7 @@ const ROLE_NAME_TO_ID: Record<string, number> = {
   [ROLE_CODES.OPERATOR]: 2,
   [ROLE_CODES.KEPALA_SESI]: 3,
 };
-import { supabase } from '@/lib/supabase';
+import { api } from '@/lib/api-client';
 
 const schema = z.object({
   nik: z.string().length(16, 'NIK harus 16 digit').regex(/^\d+$/, 'NIK harus berupa angka'),
@@ -98,23 +98,17 @@ export default function PetugasFormPage() {
 
   const validateUnique = async (field: 'nik' | 'email', value: string) => {
     if (!value) return true;
-
-    let query = supabase
-      .from('master_petugas')
-      .select('id')
-      .eq(field, value);
-
-    // Exclude current record in edit mode
-    if (isEditMode && id) {
-      query = query.neq('id', id);
+    try {
+      const list = await api<Array<{ id: string; nik?: string; email?: string }>>('/petugas');
+      const normalized = value.trim().toLowerCase();
+      return !list.some((item) => {
+        if (isEditMode && id && item.id === id) return false;
+        const target = field === 'email' ? item.email?.toLowerCase() : item.nik;
+        return target === normalized;
+      });
+    } catch {
+      return true;
     }
-
-    const { data } = await query;
-
-    if (data && data.length > 0) {
-      return false;
-    }
-    return true;
   };
 
   const onSubmit = async (data: FormData) => {

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import { api } from '@/lib/api-client';
 
 interface DashboardStats {
   tugasAktif: number;
@@ -11,36 +11,23 @@ interface DashboardStats {
 
 export function useDashboardStats() {
   const { profile } = useAuth();
-  const roleName = profile?.role?.nama_role?.toLowerCase();
 
   return useQuery({
     queryKey: ['dashboard', 'stats', profile?.id],
-    queryFn: async (): Promise<DashboardStats> => {
+    queryFn: async ({ signal }): Promise<DashboardStats> => {
       const today = new Date().toISOString().split('T')[0];
-      const userId = profile?.id;
-
-      // Build base query
-      let query = supabase
-        .from('tugas_header')
-        .select('status_tugas, tanggal_tugas')
-        .is('deleted_at', null);
-
-      // Filter by user for petugas role
-      if (roleName === 'petugas' && userId) {
-        query = query.eq('id_petugas', userId);
-      }
-
-      const { data: allTugas, error } = await query;
-
-      if (error) throw error;
-
-      const todaysTugas = allTugas?.filter(t => t.tanggal_tugas === today) || [];
+      const res = await api<{
+        total: number;
+        menunggu: number;
+        proses: number;
+        selesai: number;
+      }>(`/dashboard/stats?date=${encodeURIComponent(today)}`, { signal });
 
       return {
-        tugasAktif: todaysTugas.filter(t => t.status_tugas === 'Proses').length,
-        selesaiHariIni: todaysTugas.filter(t => t.status_tugas === 'Selesai').length,
-        totalTugas: todaysTugas.length,
-        menunggu: todaysTugas.filter(t => t.status_tugas === 'Menunggu').length,
+        tugasAktif: res.proses,
+        selesaiHariIni: res.selesai,
+        totalTugas: res.total,
+        menunggu: res.menunggu,
       };
     },
   });

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { generateLaporanPdfBlob } from '@/lib/templates/laporan/TemplateLaporan';
+import { api } from '@/lib/api-client';
 import { useToast } from '@/hooks/useToast';
 import type { LaporanHeader, LaporanTemplateConfig } from '@/types';
 
@@ -37,7 +37,7 @@ export function useLaporanPdfPreview() {
   const previewPdf = useCallback(
     async ({
       laporan,
-      templateConfig,
+      templateConfig: _templateConfig,
       fileName = 'laporan-ppsu.pdf',
     }: PreviewPdfOptions) => {
       if (!laporan || isGenerating) return;
@@ -58,7 +58,10 @@ export function useLaporanPdfPreview() {
 
       setIsGenerating(true);
       try {
-        const blob = await generateLaporanPdfBlob(laporan, templateConfig);
+        const blob = await api<Blob>(
+          `/laporan/${encodeURIComponent(laporan.id)}/pdf?disposition=inline`,
+          { responseType: 'blob' },
+        );
 
         if (isMobile) {
           const pdfFile = new File([blob], fileName, {
