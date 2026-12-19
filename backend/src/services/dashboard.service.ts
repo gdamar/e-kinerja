@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { StatusTugas } from '@prisma/client';
+import { Prisma, StatusTugas } from '@prisma/client';
 import { RoleCode } from '../common/constants/roles';
 import { AuthenticatedUser } from '../common/decorators/current-user.decorator';
 import { PrismaService } from './prisma.service';
@@ -9,7 +9,7 @@ export class DashboardService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getStats(user: AuthenticatedUser, date?: string) {
-    const where: any = { deletedAt: null };
+    const where: Prisma.TugasHeaderWhereInput = { deletedAt: null };
     if (date) {
       where.tanggalTugas = new Date(date);
     }

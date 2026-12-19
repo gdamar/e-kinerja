@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { JenisKelamin } from '@prisma/client';
+import { JenisKelamin, Prisma } from '@prisma/client';
 import { PetugasFormInput } from '../../spec/schemas/petugas.schemas';
 import { mapRoleNameToCode } from '../common/constants/roles';
 import { AuthenticatedUser } from '../common/decorators/current-user.decorator';
@@ -14,7 +14,7 @@ import { PrismaService } from './prisma.service';
 export class PetugasService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private formatPetugas(p: any) {
+  private formatPetugas(p: Prisma.MasterPetugasGetPayload<{ include: { role: true } }>) {
     return {
       id: p.id,
       id_phl: p.idPhl,
@@ -35,7 +35,7 @@ export class PetugasService {
   }
 
   async findAll(query: { role_id?: string; status_aktif?: string; search?: string }) {
-    const where: any = { deletedAt: null };
+    const where: Prisma.MasterPetugasWhereInput = { deletedAt: null };
     if (query.role_id) {
       where.roleId = Number(query.role_id);
     }

@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-// Copied from frontend/src/pages/LoginPage.tsx, ForgotPasswordPage.tsx,
-// ResetPasswordPage.tsx, and ProfilePage.tsx.
 export const loginSchema = z.object({
   email: z.string().email('Email tidak valid'),
   password: z.string().min(6, 'Password minimal 6 karakter'),

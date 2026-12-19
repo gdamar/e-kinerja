@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// Copied from frontend/src/pages/PetugasFormPage.tsx.
 export const petugasFormSchema = z.object({
   nik: z.string().length(16, 'NIK harus 16 digit').regex(/^\d+$/, 'NIK harus berupa angka'),
   nama_phl: z.string().min(1, 'Nama wajib diisi'),

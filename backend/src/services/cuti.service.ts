@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { JenisCuti, StatusApproval } from '@prisma/client';
+import { JenisCuti, Prisma, StatusApproval } from '@prisma/client';
 import { z } from 'zod';
 import { RoleCode } from '../common/constants/roles';
 import { AuthenticatedUser } from '../common/decorators/current-user.decorator';
@@ -85,7 +85,7 @@ export class CutiService {
   }
 
   async findAll(user: AuthenticatedUser) {
-    const where: any = {};
+    const where: Prisma.CutiWhereInput = {};
     if (user.roleCode === RoleCode.PETUGAS) {
       where.idPetugas = user.petugasId;
     }

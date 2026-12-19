@@ -3,11 +3,13 @@ import * as bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { createTestApp, FIXTURE_IDS } from './helpers/test-app';
 
+type TestApp = Awaited<ReturnType<typeof createTestApp>>;
+
 describe('Auth Endpoints (e2e)', () => {
   let app: INestApplication;
-  let prismaMock: any;
-  let mailMock: any;
-  let mockActiveAkun: any;
+  let prismaMock: TestApp['prismaMock'];
+  let mailMock: TestApp['mailMock'];
+  let mockActiveAkun: TestApp['mockActiveAkun'];
 
   beforeAll(async () => {
     const setup = await createTestApp();

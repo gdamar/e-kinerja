@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { KodePekerjaanEnum, StatusTugas, TahapanTugas } from '@prisma/client';
+import { KodePekerjaanEnum, Prisma, StatusTugas, TahapanTugas } from '@prisma/client';
 import { z } from 'zod';
 import { RoleCode } from '../common/constants/roles';
 import { AuthenticatedUser } from '../common/decorators/current-user.decorator';
@@ -56,7 +56,7 @@ export class TugasService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(user: AuthenticatedUser) {
-    const where: any = { deletedAt: null };
+    const where: Prisma.TugasHeaderWhereInput = { deletedAt: null };
     if (user.roleCode === RoleCode.PETUGAS) {
       where.OR = [
         { idPetugas: user.petugasId },

@@ -1,10 +1,10 @@
 import {
-  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { RoleCode } from '../common/constants/roles';
 import { AuthenticatedUser } from '../common/decorators/current-user.decorator';
@@ -45,7 +45,7 @@ export class PenilaianService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAllPenilaian(user: AuthenticatedUser) {
-    const where: any = {};
+    const where: Prisma.PenilaianWhereInput = {};
     if (user.roleCode === RoleCode.PETUGAS) {
       where.idPetugas = user.petugasId;
     }
@@ -149,7 +149,7 @@ export class PenilaianService {
   }
 
   async findAllBanding(user: AuthenticatedUser) {
-    const where: any = {};
+    const where: Prisma.PenilaianBandingWhereInput = {};
     if (user.roleCode === RoleCode.PETUGAS) {
       where.penilaian = { idPetugas: user.petugasId };
     }

@@ -1,26 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import * as Handlebars from 'handlebars';
 import * as nodemailer from 'nodemailer';
-
-const RESET_PASSWORD_TEMPLATE = `
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8" /></head>
-<body style="font-family: Arial, sans-serif; color: #222; line-height: 1.5;">
-  <h2>Reset Password E-Kinerja</h2>
-  <p>Halo {{nama}},</p>
-  <p>Kami menerima permintaan untuk mereset password akun Anda. Klik tautan berikut untuk membuat password baru:</p>
-  <p><a href="{{resetUrl}}" style="display:inline-block;padding:10px 18px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px;">Reset Password</a></p>
-  <p>Tautan ini berlaku selama {{ttlMinutes}} menit. Jika Anda tidak merasa meminta reset password, abaikan email ini.</p>
-</body>
-</html>
-`;
 
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
-  private readonly compiledTemplate = Handlebars.compile(RESET_PASSWORD_TEMPLATE);
+  private readonly compiledTemplate = Handlebars.compile(
+    readFileSync(join(__dirname, '../templates/reset-password.hbs'), 'utf8'),
+  );
   private transporter: nodemailer.Transporter | null = null;
 
   constructor(private readonly configService: ConfigService) {

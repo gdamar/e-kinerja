@@ -2,10 +2,12 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createTestApp, FIXTURE_IDS } from './helpers/test-app';
 
+type TestApp = Awaited<ReturnType<typeof createTestApp>>;
+
 describe('Tugas & Cuti Endpoints (e2e)', () => {
   let app: INestApplication;
-  let prismaMock: any;
-  let mockActiveAkun: any;
+  let prismaMock: TestApp['prismaMock'];
+  let mockActiveAkun: TestApp['mockActiveAkun'];
 
   beforeAll(async () => {
     const setup = await createTestApp();

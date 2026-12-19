@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-// Copied from frontend/src/pages/TugasNewPage.tsx and
-// frontend/src/components/features/tugas/TugasLogForm.tsx.
 export const tugasFormSchema = z.object({
   judul_tugas: z.string().min(1, 'Judul wajib diisi'),
   alamat: z.string().min(1, 'Alamat wajib diisi'),

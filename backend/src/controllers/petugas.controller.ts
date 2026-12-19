@@ -26,10 +26,6 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { PetugasService } from '../services/petugas.service';
 
-const signatureSchema = z.object({
-  ttd_url: z.string().url('URL tanda tangan tidak valid'),
-});
-
 @ApiTags('Petugas')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -126,7 +122,14 @@ export class PetugasController {
   updateSignature(
     @Param('id', new ParseUUIDPipe()) id: string,
     @CurrentUser() user: AuthenticatedUser,
-    @Body(new ZodValidationPipe(signatureSchema)) body: { ttd_url: string },
+    @Body(
+      new ZodValidationPipe(
+        z.object({
+          ttd_url: z.string().url('URL tanda tangan tidak valid'),
+        }),
+      ),
+    )
+    body: { ttd_url: string },
   ) {
     return this.petugasService.updateSignature(id, user, body.ttd_url);
   }

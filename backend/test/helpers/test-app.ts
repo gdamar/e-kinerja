@@ -24,12 +24,87 @@ export const FIXTURE_IDS = {
   LAPORAN_ITEM: '88888888-8888-4888-8888-888888888888',
 };
 
-export function createMockPrisma() {
-  const mock: any = {
+type MockMethod = jest.Mock;
+
+interface TestPrismaMock {
+  $connect: MockMethod;
+  $disconnect: MockMethod;
+  $queryRaw: MockMethod;
+  $transaction: MockMethod;
+  role: { findMany: MockMethod };
+  refreshSession: {
+    create: MockMethod;
+    findUnique: MockMethod;
+    update: MockMethod;
+    updateMany: MockMethod;
+  };
+  passwordResetToken: {
+    create: MockMethod;
+    findUnique: MockMethod;
+    update: MockMethod;
+  };
+  masterPetugas: {
+    findFirst: MockMethod;
+    findMany: MockMethod;
+    create: MockMethod;
+    update: MockMethod;
+  };
+  tugasHeader: {
+    findMany: MockMethod;
+    findFirst: MockMethod;
+    create: MockMethod;
+    update: MockMethod;
+  };
+  tugasPetugas: {
+    createMany: MockMethod;
+    deleteMany: MockMethod;
+    upsert: MockMethod;
+    findMany: MockMethod;
+  };
+  tugasLog: { create: MockMethod };
+  cuti: {
+    findMany: MockMethod;
+    findUnique: MockMethod;
+    create: MockMethod;
+    update: MockMethod;
+  };
+  penilaian: {
+    findMany: MockMethod;
+    findFirst: MockMethod;
+    findUnique: MockMethod;
+    create: MockMethod;
+    update: MockMethod;
+    delete: MockMethod;
+  };
+  penilaianBanding: {
+    findMany: MockMethod;
+    findFirst: MockMethod;
+    findUnique: MockMethod;
+    create: MockMethod;
+    update: MockMethod;
+  };
+  laporanTemplateConfig: {
+    findFirst: MockMethod;
+    create: MockMethod;
+    update: MockMethod;
+  };
+  laporanHeader: {
+    findMany: MockMethod;
+    findFirst: MockMethod;
+    create: MockMethod;
+    update: MockMethod;
+  };
+  laporanItem: { createMany: MockMethod; deleteMany: MockMethod };
+}
+
+export function createMockPrisma(): TestPrismaMock {
+  const mock: TestPrismaMock = {
     $connect: jest.fn().mockResolvedValue(undefined),
     $disconnect: jest.fn().mockResolvedValue(undefined),
     $queryRaw: jest.fn().mockResolvedValue([{ '?column?': 1 }]),
-    $transaction: jest.fn(async (arg: any) => {
+    $transaction: jest.fn(async (
+      arg: ((tx: TestPrismaMock) => Promise<unknown>) | Promise<unknown>[],
+    ) => {
       if (typeof arg === 'function') {
         return arg(mock);
       }
@@ -152,7 +227,7 @@ export async function createTestApp() {
     const map = {
       PETUGAS: {
         id: FIXTURE_IDS.PETUGAS,
-        email: 'ayu@example.test',
+        email: 'siti@test.local',
         roleId: 1,
         statusAktif: true,
         deletedAt: null,
@@ -160,7 +235,7 @@ export async function createTestApp() {
       },
       OPERATOR: {
         id: FIXTURE_IDS.OPERATOR,
-        email: 'operator@example.test',
+        email: 'ahmad@test.local',
         roleId: 2,
         statusAktif: true,
         deletedAt: null,
@@ -168,7 +243,7 @@ export async function createTestApp() {
       },
       KEPALA_SESI: {
         id: FIXTURE_IDS.KEPALA_SESI,
-        email: 'kepala@example.test',
+        email: 'hadi@test.local',
         roleId: 3,
         statusAktif: true,
         deletedAt: null,

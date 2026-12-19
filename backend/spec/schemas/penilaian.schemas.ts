@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-// Copied from frontend/src/pages/PenilaianFormPage.tsx,
-// PenilaianAjuBandingPage.tsx, and the approve/reject banding modals.
 export const penilaianFormSchema = z.object({
   id_petugas: z.string().min(1, 'Pilih petugas'),
   periode_bulan: z.string().min(1, 'Pilih bulan'),

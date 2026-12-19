@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-// Copied from frontend/src/pages/CutiAjuanPage.tsx and
-// frontend/src/components/features/cuti/ModalApprovalCuti.tsx.
 export const cutiFormSchema = z
   .object({
     jenis_cuti: z.string().min(1, 'Pilih jenis cuti'),

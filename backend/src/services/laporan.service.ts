@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { JenisLaporanEnum, StatusLaporanEnum } from '@prisma/client';
+import { JenisLaporanEnum, Prisma, StatusLaporanEnum } from '@prisma/client';
 import PDFDocument from 'pdfkit';
 import { z } from 'zod';
 import { AuthenticatedUser } from '../common/decorators/current-user.decorator';
@@ -51,7 +51,7 @@ export class LaporanService {
   }
 
   async findTugasCandidates(startDate?: string, endDate?: string) {
-    const where: any = { deletedAt: null };
+    const where: Prisma.TugasHeaderWhereInput = { deletedAt: null };
     if (startDate || endDate) {
       where.tanggalTugas = {
         ...(startDate ? { gte: new Date(startDate) } : {}),
