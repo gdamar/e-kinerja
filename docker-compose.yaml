@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-ekinerja}
       POSTGRES_USER: ${POSTGRES_USER:-ekinerja}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in root .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run Compose with --env-file backend/.env}
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
@@ -16,6 +16,21 @@ services:
       retries: 5
     restart: unless-stopped
 
+  db-migrate:
+    image: ekinerja-db-migrate:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: db-migrate
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ekinerja}:${POSTGRES_PASSWORD:?Run Compose with --env-file backend/.env}@db:5432/${POSTGRES_DB:-ekinerja}?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   backend:
     image: ekinerja-backend:latest
     build:
@@ -26,12 +41,14 @@ services:
     environment:
       NODE_ENV: production
       PORT: "3000"
-      DATABASE_URL: postgresql://${POSTGRES_USER:-ekinerja}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in root .env}@db:5432/${POSTGRES_DB:-ekinerja}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ekinerja}:${POSTGRES_PASSWORD:?Run Compose with --env-file backend/.env}@db:5432/${POSTGRES_DB:-ekinerja}?schema=public
+      CORS_ORIGIN: https://${DOMAIN:-localhost}
+      APP_BASE_URL: https://${DOMAIN:-localhost}
     expose:
       - "3000"
     depends_on:
-      db:
-        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   frontend:
@@ -42,6 +59,7 @@ services:
       args:
         VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
         VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:-}
+        VITE_API_BASE_URL: https://${API_DOMAIN:-api.localhost}/v1
     depends_on:
       - backend
     ports:
@@ -53,6 +71,7 @@ services:
       - caddy_config:/config
     environment:
       DOMAIN: ${DOMAIN:-localhost}
+      API_DOMAIN: ${API_DOMAIN:-api.localhost}
     cap_drop:
       - ALL
     cap_add:
