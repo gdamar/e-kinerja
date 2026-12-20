@@ -1,14 +1,10 @@
 {$DOMAIN:localhost} {
-  @api path /v1 /v1/* /docs /docs/* /docs-json
+  root * /app/client/dist
+  encode gzip zstd
+  try_files {path} /index.html
+  file_server
+}
 
-  handle @api {
-    reverse_proxy backend:3000
-  }
-
-  handle {
-    root * /app/client/dist
-    encode gzip zstd
-    try_files {path} /index.html
-    file_server
-  }
+{$API_DOMAIN:api.localhost} {
+  reverse_proxy backend:3000
 }
