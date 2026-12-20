@@ -2,6 +2,8 @@
 FROM node:alpine AS builder
 WORKDIR /app
 
+RUN apk add --no-cache openssl
+
 COPY package.json package-lock.json* ./
 COPY eslint.config.mjs ./
 RUN npm ci
@@ -19,6 +21,8 @@ RUN npm prune --omit=dev && npm cache clean --force
 FROM node:alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
+
+RUN apk add --no-cache openssl
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 COPY --from=builder --chown=appuser:appgroup /app/package.json ./package.json
