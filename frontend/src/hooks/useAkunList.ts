@@ -5,8 +5,8 @@ import {
   updateUser,
   resetPassword,
   deleteUser,
-} from '@/lib/supabase-admin';
-import type { AkunUser } from '@/lib/supabase-admin';
+} from '@/lib/server';
+import type { AkunUser } from '@/lib/server';
 
 export type { AkunUser };
 

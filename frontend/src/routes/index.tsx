@@ -28,7 +28,7 @@ const PetugasListPage = lazy(() => import('@/pages/PetugasListPage'));
 const PetugasFormPage = lazy(() => import('@/pages/PetugasFormPage'));
 const PetugasDetailPage = lazy(() => import('@/pages/PetugasDetailPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
-const AkunListPage = lazy(() => import('@/pages/AkunListPage'));
+// const AkunListPage = lazy(() => import('@/pages/AkunListPage'));
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
 const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('@/pages/ResetPasswordPage'));

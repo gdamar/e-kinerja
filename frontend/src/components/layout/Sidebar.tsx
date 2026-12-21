@@ -9,7 +9,7 @@ import {
   ChevronRight,
   LogOut,
   Users,
-  UserCog,
+  // UserCog,
   FileText,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
