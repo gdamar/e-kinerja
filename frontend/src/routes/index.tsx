@@ -310,7 +310,8 @@ export function createRouter() {
           element: (
             <RoleGate roles={[ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI]}>
               <Suspense fallback={<LoadingFallback />}>
-                <AkunListPage />
+                {/* <AkunListPage /> */}
+                <Navigate to={ROUTES.DASHBOARD} replace />
               </Suspense>
             </RoleGate>
           ),

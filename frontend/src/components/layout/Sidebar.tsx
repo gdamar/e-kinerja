@@ -41,7 +41,7 @@ const navItems: Array<{
   { icon: Calendar, label: 'Cuti', path: ROUTES.CUTI },
   { icon: FileText, label: 'Penilaian', path: ROUTES.PENILAIAN },
   { icon: Users, label: 'Petugas', path: ROUTES.PETUGAS, roles: [ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI] },
-  { icon: UserCog, label: 'Akun', path: ROUTES.AKUN, roles: [ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI] },
+  // { icon: UserCog, label: 'Akun', path: ROUTES.DASHBOARD, roles: [ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI] },
   { icon: BarChart3, label: 'Laporan', path: ROUTES.LAPORAN, roles: [ROLE_CODES.OPERATOR, ROLE_CODES.KEPALA_SESI] },
 ];
 
